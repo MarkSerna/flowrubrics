@@ -1,0 +1,1455 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { Navbar } from './components/Navbar';
+import { WorkspaceTab } from './components/WorkspaceTabs';
+import { Sidebar } from './components/Sidebar';
+import { LoginView } from './components/LoginView';
+import { GradingSheetView } from './components/GradingSheetView';
+import { 
+  getStoredUserSession, 
+  saveUserSession, 
+  clearUserSession,
+  isStoredCoordinatorMaster,
+  saveCoordinatorMasterSession
+} from './services/authService';
+import { StudentEvaluationModal } from './components/StudentEvaluationModal';
+import { RubricEditorView } from './components/RubricEditorView';
+import { GroupStatisticsView } from './components/GroupStatisticsView';
+import { EmailReportsView } from './components/EmailReportsView';
+import { TeachersAdminView } from './components/TeachersAdminView';
+import { SecuritySOC2View } from './components/SecuritySOC2View';
+import { StudentPortalView } from './components/StudentPortalView';
+import { CoordinatorDashboardView } from './components/CoordinatorDashboardView';
+import { SemesterReportModal } from './components/SemesterReportModal';
+import { DriveSyncModal } from './components/DriveSyncModal';
+import { MfaModal } from './components/MfaModal';
+import { PushNotificationDrawer } from './components/PushNotificationDrawer';
+import { Toaster, toast } from './components/ui/sonner';
+import { ShieldAlert, CheckCircle2, Clock } from 'lucide-react';
+import { CoordinatorAccessBanner } from './components/CoordinatorAccessBanner';
+import { SemesterManagerModal } from './components/SemesterManagerModal';
+import { FinalSemesterRubricView } from './components/FinalSemesterRubricView';
+import { BackupRestoreModal } from './components/BackupRestoreModal';
+import { 
+  loadStoredAppState, 
+  saveStoredAppState, 
+  clearStoredAppState, 
+  FlowRubricsAppState 
+} from './utils/storage';
+import { 
+  fetchDatabaseFromDrive, 
+  syncDatabaseToDrive, 
+  mergeAppState,
+  DRIVE_DB_FOLDER_NAME,
+  DRIVE_DB_FILE_NAME
+} from './services/googleWorkspace';
+
+import { 
+  RubricCriterion, 
+  ScaleLevelId, 
+  Student, 
+  StudentGrade, 
+  TeacherUser, 
+  UserRole,
+  AuditLogEntry, 
+  DriveSyncStatus, 
+  PushNotification, 
+  SecuritySettings,
+  PracticeRubric,
+  StudentEmailMessage,
+  AcademicSemester,
+  PracticeAgency,
+  PsychologyField,
+  FinalSemesterRubricConfig
+} from './types';
+
+import { 
+  INITIAL_CRITERIA, 
+  INITIAL_STUDENTS, 
+  INITIAL_GRADES, 
+  INITIAL_TEACHERS, 
+  INITIAL_AUDIT_LOGS, 
+  INITIAL_SECURITY_SETTINGS, 
+  INITIAL_NOTIFICATIONS,
+  INITIAL_PRACTICE_RUBRICS,
+  INITIAL_STUDENT_EMAILS,
+  INITIAL_AGENCIES,
+  INITIAL_FINAL_RUBRIC_CONFIG
+} from './data/rubricData';
+
+import { calculateStudentResult, getScaleLevelById } from './utils/gradeCalculations';
+
+const INITIAL_SEMESTERS: AcademicSemester[] = [
+  {
+    id: 'sem-2026-2',
+    code: '2026-2',
+    name: '2026 - Segundo Semestre (Vigente)',
+    year: 2026,
+    period: 'Agosto - Diciembre 2026',
+    status: 'ACTIVO',
+    isCurrent: true,
+    createdAt: '2026-07-01',
+    startDate: '2026-07-15',
+    endDate: '2026-11-30',
+    rubricIds: ['rubric-1', 'rubric-2', 'rubric-3'],
+    description: 'Cohorte regular de prácticas formativas y proyectos de la Facultad de Psicología.'
+  },
+  {
+    id: 'sem-2027-1',
+    code: '2027-1',
+    name: '2027 - Primer Semestre (Próximo)',
+    year: 2027,
+    period: 'Enero - Junio 2027',
+    status: 'PLANIFICADO',
+    isCurrent: false,
+    createdAt: '2026-09-01',
+    startDate: '2027-01-20',
+    endDate: '2027-06-15',
+    rubricIds: ['rubric-1', 'rubric-2'],
+    description: 'Próxima cohorte académica con rúbricas institucionales homologadas.'
+  }
+];
+
+export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return Boolean(getStoredUserSession());
+  });
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('grading');
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
+
+  // Load persisted state if exists
+  const [savedData] = useState(() => loadStoredAppState());
+
+  // Teachers and Current Teacher
+  const [teachers, setTeachers] = useState<TeacherUser[]>(savedData?.teachers || INITIAL_TEACHERS);
+  const [currentTeacher, setCurrentTeacher] = useState<TeacherUser>(() => {
+    const session = getStoredUserSession();
+    if (session) return session;
+    return savedData?.currentTeacher || INITIAL_TEACHERS[0];
+  });
+  
+  // Coordinator Master Access Session (allows coordinator to access and supervise all profiles)
+  const [isCoordinatorSession, setIsCoordinatorSession] = useState<boolean>(() => {
+    return isStoredCoordinatorMaster();
+  });
+
+  // Academic Semester State
+  const [semesters, setSemesters] = useState<AcademicSemester[]>(savedData?.semesters || INITIAL_SEMESTERS);
+  const [activeSemester, setActiveSemester] = useState<string>(savedData?.activeSemester || '2026-2');
+  const [isSemesterManagerOpen, setIsSemesterManagerOpen] = useState<boolean>(false);
+
+  // Core state
+  const [practiceRubrics, setPracticeRubrics] = useState<PracticeRubric[]>(savedData?.practiceRubrics || INITIAL_PRACTICE_RUBRICS);
+  const [activeRubricId, setActiveRubricId] = useState<string>(
+    savedData?.activeRubricId || INITIAL_PRACTICE_RUBRICS[0]?.id || 'rubric-1'
+  );
+  const [criteria, setCriteria] = useState<RubricCriterion[]>(() => {
+    if (savedData?.criteria) return savedData.criteria;
+    const initialRubric = (savedData?.practiceRubrics || INITIAL_PRACTICE_RUBRICS).find(
+      (r) => r.id === (savedData?.activeRubricId || 'rubric-1')
+    );
+    return initialRubric?.criteria || INITIAL_CRITERIA;
+  });
+  const [students, setStudents] = useState<Student[]>(savedData?.students || INITIAL_STUDENTS);
+  const [agencies, setAgencies] = useState<PracticeAgency[]>(savedData?.agencies || INITIAL_AGENCIES);
+  const [grades, setGrades] = useState<Record<string, StudentGrade>>(savedData?.grades || INITIAL_GRADES);
+  const [finalRubricConfig, setFinalRubricConfig] = useState<FinalSemesterRubricConfig>(
+    savedData?.finalRubricConfig || INITIAL_FINAL_RUBRIC_CONFIG
+  );
+  const [studentEmails, setStudentEmails] = useState<StudentEmailMessage[]>(
+    savedData?.studentEmails || INITIAL_STUDENT_EMAILS
+  );
+  
+  // Security & Compliance state
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(savedData?.auditLogs || INITIAL_AUDIT_LOGS);
+  const [securitySettings, setSecuritySettings] = useState<SecuritySettings>(
+    savedData?.securitySettings || INITIAL_SECURITY_SETTINGS
+  );
+  
+  // Drive Sync state
+  const [driveStatus, setDriveStatus] = useState<DriveSyncStatus>(
+    savedData?.driveStatus || {
+      lastSynced: 'Hace 3 minutos',
+      folderName: 'Evaluaciones Prácticas Psicología 2026-2',
+      fileId: 'gdrive-doc-89f41b2c7',
+      status: 'SYNCED',
+      autoSync: true
+    }
+  );
+
+  // Notifications state
+  const [notifications, setNotifications] = useState<PushNotification[]>(
+    savedData?.notifications || INITIAL_NOTIFICATIONS
+  );
+  const [liveToast, setLiveToast] = useState<PushNotification | null>(null);
+
+  // Modals state
+  const [selectedStudentForModal, setSelectedStudentForModal] = useState<Student | null>(null);
+  const [isSemesterModalOpen, setIsSemesterModalOpen] = useState(false);
+  const [isDriveModalOpen, setIsDriveModalOpen] = useState(false);
+  const [isMfaModalOpen, setIsMfaModalOpen] = useState(false);
+  const [isNotificationDrawerOpen, setIsNotificationDrawerOpen] = useState(false);
+  const [isBackupModalOpen, setIsBackupModalOpen] = useState(false);
+
+  // Auto-persist state to localStorage whenever it changes
+  useEffect(() => {
+    saveStoredAppState({
+      semesters,
+      activeSemester,
+      practiceRubrics,
+      activeRubricId,
+      criteria,
+      students,
+      agencies,
+      grades,
+      finalRubricConfig,
+      teachers,
+      currentTeacher,
+      studentEmails,
+      auditLogs,
+      securitySettings,
+      notifications,
+      driveStatus
+    });
+  }, [
+    semesters,
+    activeSemester,
+    practiceRubrics,
+    activeRubricId,
+    criteria,
+    students,
+    agencies,
+    grades,
+    finalRubricConfig,
+    teachers,
+    currentTeacher,
+    studentEmails,
+    auditLogs,
+    securitySettings,
+    notifications,
+    driveStatus
+  ]);
+
+  // Google Drive Database Synchronization on Mount
+  useEffect(() => {
+    let isMounted = true;
+    const initDriveDb = async () => {
+      try {
+        const remoteDb = await fetchDatabaseFromDrive();
+        if (!isMounted || !remoteDb) return;
+        if (remoteDb.students && remoteDb.students.length > 0) {
+          const currentState: FlowRubricsAppState = {
+            semesters,
+            activeSemester,
+            practiceRubrics,
+            activeRubricId,
+            criteria,
+            students,
+            agencies,
+            grades,
+            finalRubricConfig,
+            teachers,
+            currentTeacher,
+            studentEmails,
+            auditLogs,
+            securitySettings,
+            notifications,
+            driveStatus
+          };
+          const fused = mergeAppState(currentState, remoteDb);
+          if (fused.students) setStudents(fused.students);
+          if (fused.grades) setGrades(fused.grades);
+          if (fused.semesters) setSemesters(fused.semesters);
+          if (fused.practiceRubrics) setPracticeRubrics(fused.practiceRubrics);
+          if (fused.agencies) setAgencies(fused.agencies);
+          if (fused.studentEmails) setStudentEmails(fused.studentEmails);
+          if (fused.auditLogs) setAuditLogs(fused.auditLogs);
+          setDriveStatus((prev) => ({
+            ...prev,
+            status: 'SYNCED',
+            folderName: DRIVE_DB_FOLDER_NAME,
+            lastSynced: 'Base de datos sincronizada desde Google Drive'
+          }));
+        }
+      } catch (err) {
+        console.warn('[GoogleWorkspace] Could not auto-sync Drive DB on start:', err);
+      }
+    };
+
+    initDriveDb();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  // Auto-sync debounced to Google Drive when evaluations change
+  useEffect(() => {
+    if (!driveStatus.autoSync) return;
+    const timer = setTimeout(async () => {
+      try {
+        const currentState: FlowRubricsAppState = {
+          semesters,
+          activeSemester,
+          practiceRubrics,
+          activeRubricId,
+          criteria,
+          students,
+          agencies,
+          grades,
+          finalRubricConfig,
+          teachers,
+          currentTeacher,
+          studentEmails,
+          auditLogs,
+          securitySettings,
+          notifications,
+          driveStatus
+        };
+        const res = await syncDatabaseToDrive(currentState);
+        setDriveStatus((prev) => ({
+          ...prev,
+          status: 'SYNCED',
+          folderName: DRIVE_DB_FOLDER_NAME,
+          fileId: res.fileId,
+          webViewLink: res.webViewLink,
+          lastSynced: 'Drive Sincronizado'
+        }));
+      } catch (err) {
+        console.warn('[DriveDB] Auto-sync to Drive skipped:', err);
+      }
+    }, 6000); // 6s debounce
+    return () => clearTimeout(timer);
+  }, [grades]);
+
+  // Trigger shadcn Sonner toast whenever liveToast changes
+  useEffect(() => {
+    if (liveToast) {
+      if (liveToast.type === 'SECURITY') {
+        toast.error(liveToast.title, {
+          description: liveToast.body,
+          icon: <ShieldAlert className="w-5 h-5 text-rose-600" />
+        });
+      } else if (liveToast.type === 'REMINDER') {
+        toast.warning(liveToast.title, {
+          description: liveToast.body,
+          icon: <Clock className="w-5 h-5 text-amber-600" />
+        });
+      } else {
+        toast.success(liveToast.title, {
+          description: liveToast.body,
+          icon: <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+        });
+      }
+      setLiveToast(null);
+    }
+  }, [liveToast]);
+
+  // Audit Log helper
+  const addAuditLog = (
+    action: string,
+    category: AuditLogEntry['category'],
+    details: string,
+    severity: AuditLogEntry['severity'] = 'INFO'
+  ) => {
+    const newEntry: AuditLogEntry = {
+      id: `log-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+      timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19),
+      userEmail: currentTeacher.email,
+      userName: currentTeacher.name,
+      action,
+      category,
+      details,
+      ipAddress: '190.85.122.45 (Bogotá, CO)',
+      severity
+    };
+    setAuditLogs((prev) => [newEntry, ...prev]);
+  };
+
+  // Grade update handler
+  const handleUpdateGrade = (studentId: string, criterionId: string, levelId: ScaleLevelId) => {
+    setGrades((prev) => {
+      const studentGrade = prev[studentId] || {
+        studentId,
+        evaluations: {},
+        teacherComments: ''
+      };
+      return {
+        ...prev,
+        [studentId]: {
+          ...studentGrade,
+          evaluations: {
+            ...studentGrade.evaluations,
+            [criterionId]: levelId
+          },
+          evaluatedAt: new Date().toISOString().replace('T', ' ').slice(0, 16),
+          evaluatedBy: currentTeacher.name
+        }
+      };
+    });
+
+    // Auto-update Drive timestamp if autoSync is on
+    if (driveStatus.autoSync) {
+      setDriveStatus((prev) => ({
+        ...prev,
+        lastSynced: 'Sincronizado hace unos segundos'
+      }));
+    }
+  };
+
+  // Comments update handler
+  const handleUpdateComments = (studentId: string, comments: string) => {
+    setGrades((prev) => {
+      const studentGrade = prev[studentId] || {
+        studentId,
+        evaluations: {},
+        teacherComments: ''
+      };
+      return {
+        ...prev,
+        [studentId]: {
+          ...studentGrade,
+          teacherComments: comments
+        }
+      };
+    });
+  };
+
+  // Rubric management handlers
+  const handleSaveRubrics = (updatedRubrics: PracticeRubric[]) => {
+    setPracticeRubrics(updatedRubrics);
+    const current = updatedRubrics.find((r) => r.id === activeRubricId) || updatedRubrics[0];
+    if (current) {
+      setCriteria(current.criteria);
+    }
+    addAuditLog(
+      'ACTUALIZACION_RUBRICAS_COORDINADOR',
+      'CALIFICACION',
+      'El Coordinador actualizó la matriz de rúbricas de productos de prácticas.'
+    );
+  };
+
+  const handleSelectRubricId = (rubricId: string) => {
+    setActiveRubricId(rubricId);
+    const selectedRubric = practiceRubrics.find((r) => r.id === rubricId);
+    if (selectedRubric) {
+      setCriteria(selectedRubric.criteria);
+    }
+  };
+
+  // Student and Agency assignment handlers
+  const handleUpdateStudentAssignment = (studentId: string, teacherId: string) => {
+    setStudents((prev) =>
+      prev.map((s) => (s.id === studentId ? { ...s, assignedTeacherId: teacherId } : s))
+    );
+    setTeachers((prev) =>
+      prev.map((t) => {
+        const currentAssigned = t.assignedStudentIds || [];
+        if (t.id === teacherId) {
+          return { ...t, assignedStudentIds: Array.from(new Set([...currentAssigned, studentId])) };
+        } else {
+          return { ...t, assignedStudentIds: currentAssigned.filter((id) => id !== studentId) };
+        }
+      })
+    );
+  };
+
+  const handleUpdateStudentAgency = (studentId: string, agency: string, agencyField?: string) => {
+    setStudents((prev) =>
+      prev.map((s) => (s.id === studentId ? { ...s, agency, agencyField: agencyField || s.agencyField } : s))
+    );
+  };
+
+  // Full Email sending handler (Teacher institutional email -> Student institutional email)
+  const handleSendStudentEmail = (studentId: string, customStudentEmail?: string) => {
+    let student = students.find((s) => s.id === studentId);
+    if (!student) return;
+
+    const finalStudentEmail = (customStudentEmail || student.email).trim();
+
+    // If email was modified, synchronize in state
+    if (customStudentEmail && customStudentEmail.trim() !== student.email) {
+      setStudents((prev) =>
+        prev.map((s) => (s.id === studentId ? { ...s, email: finalStudentEmail } : s))
+      );
+      student = { ...student, email: finalStudentEmail };
+    }
+
+    const studentGrade = grades[studentId] || {
+      studentId,
+      evaluations: {},
+      teacherComments: ''
+    };
+
+    const result = calculateStudentResult(student, studentGrade, criteria);
+    const currentRubric = practiceRubrics.find((r) => r.id === activeRubricId) || practiceRubrics[0];
+
+    // Build criteria summary with qualitative descriptors
+    const criteriaSummary = criteria.map((crit) => {
+      const lvlId = (studentGrade.evaluations[crit.id] || 'UNGRADED') as any;
+      const lvlObj = getScaleLevelById(lvlId);
+      return {
+        criterionName: crit.name,
+        weightPercent: crit.weightPercent,
+        levelLabel: lvlObj.label,
+        descriptor: crit.descriptors[lvlId] || crit.descriptors.UNGRADED
+      };
+    });
+
+    const newEmailMessage: StudentEmailMessage = {
+      id: `email-${Date.now()}-${student.id}`,
+      studentId: student.id,
+      studentEmail: finalStudentEmail,
+      studentName: student.name,
+      senderName: currentTeacher.name,
+      senderEmail: currentTeacher.email,
+      date: new Date().toISOString().replace('T', ' ').slice(0, 16),
+      subject: `Notificación Oficial de Calificación: ${currentRubric?.title || 'Proyecto de Práctica'}`,
+      score: result.finalScore,
+      isApproved: result.finalScore >= 3.0,
+      performanceLevel: result.performanceLevel.label,
+      rubricName: currentRubric?.title || 'Proyecto de Práctica I (Cohorte 2026-2)',
+      criteriaSummary,
+      attachmentName: `Boletin_Evaluacion_${student.code}.pdf`,
+      comments: studentGrade.teacherComments || 'Felicitaciones por el compromiso disciplinar y ético demostrado en su centro de práctica.'
+    };
+
+    setStudentEmails((prev) => [
+      newEmailMessage,
+      ...prev.filter((m) => !(m.studentId === student.id && m.rubricName === currentRubric?.title))
+    ]);
+
+    // Mark email sent in grades
+    setGrades((prev) => ({
+      ...prev,
+      [studentId]: {
+        ...studentGrade,
+        emailSent: true,
+        emailSentAt: new Date().toISOString().replace('T', ' ').slice(0, 16)
+      }
+    }));
+
+    addAuditLog(
+      'CORREO_NOTIFICACION_ENVIADO',
+      'CORREO',
+      `El docente ${currentTeacher.name} remitió la rúbrica oficial con nota (${result.finalScore.toFixed(1)}/5.0) y PDF desde su correo institucional (${currentTeacher.email}) al correo institucional del estudiante ${student.name} (${finalStudentEmail}).`
+    );
+  };
+
+  // Handler to update student institutional email
+  const handleUpdateStudentEmail = (studentId: string, newEmail: string) => {
+    const trimmed = newEmail.trim();
+    setStudents((prev) =>
+      prev.map((s) => (s.id === studentId ? { ...s, email: trimmed } : s))
+    );
+    setStudentEmails((prev) =>
+      prev.map((m) => (m.studentId === studentId ? { ...m, studentEmail: trimmed } : m))
+    );
+    addAuditLog(
+      'ACTUALIZACION_CORREO_ESTUDIANTE',
+      'CALIFICACION',
+      `Docente ${currentTeacher.name} actualizó el correo institucional de estudiante con ID ${studentId} a ${trimmed}.`
+    );
+  };
+
+  // Teacher management handlers
+  const handleAddTeacher = (newTeacherData: Omit<TeacherUser, 'id'>) => {
+    const newTeacher: TeacherUser = {
+      ...newTeacherData,
+      id: `tch-${Date.now()}`
+    };
+    setTeachers((prev) => [...prev, newTeacher]);
+  };
+
+  const handleUpdateTeacherRole = (teacherId: string, newRole: UserRole) => {
+    setTeachers((prev) =>
+      prev.map((t) => (t.id === teacherId ? { ...t, role: newRole } : t))
+    );
+  };
+
+  const handleToggleTeacherStatus = (teacherId: string) => {
+    setTeachers((prev) =>
+      prev.map((t) => {
+        if (t.id === teacherId) {
+          const nextStatus = t.status === 'ACTIVO' ? 'REVOCADO' : 'ACTIVO';
+          addAuditLog(
+            'ESTADO_ACCESO_MODIFICADO',
+            'SEGURIDAD',
+            `Estado de acceso cambiado para ${t.name}: ${nextStatus}.`,
+            nextStatus === 'REVOCADO' ? 'WARNING' : 'INFO'
+          );
+          return { ...t, status: nextStatus };
+        }
+        return t;
+      })
+    );
+  };
+
+  const handleDeleteTeacher = (teacherId: string) => {
+    setTeachers((prev) => prev.filter((t) => t.id !== teacherId));
+  };
+
+  // Google Drive Database Full Sync (Pull + Merge + Push)
+  const handleTriggerSync = async () => {
+    setDriveStatus((prev) => ({
+      ...prev,
+      status: 'SYNCING'
+    }));
+
+    try {
+      const currentState: FlowRubricsAppState = {
+        semesters,
+        activeSemester,
+        practiceRubrics,
+        activeRubricId,
+        criteria,
+        students,
+        agencies,
+        grades,
+        finalRubricConfig,
+        teachers,
+        currentTeacher,
+        studentEmails,
+        auditLogs,
+        securitySettings,
+        notifications,
+        driveStatus
+      };
+
+      // 1. Pull remote state from Google Drive if available
+      const remoteDb = await fetchDatabaseFromDrive();
+      let stateToSave = currentState;
+      if (remoteDb && remoteDb.students && remoteDb.students.length > 0) {
+        stateToSave = mergeAppState(currentState, remoteDb);
+        setStudents(stateToSave.students);
+        setGrades(stateToSave.grades);
+        setSemesters(stateToSave.semesters);
+        setPracticeRubrics(stateToSave.practiceRubrics);
+        setAgencies(stateToSave.agencies);
+        setStudentEmails(stateToSave.studentEmails);
+        setAuditLogs(stateToSave.auditLogs);
+      }
+
+      // 2. Push fused state to Google Drive master JSON file
+      const result = await syncDatabaseToDrive(stateToSave);
+
+      setDriveStatus((prev) => ({
+        ...prev,
+        status: 'SYNCED',
+        folderName: DRIVE_DB_FOLDER_NAME,
+        lastSynced: 'Sincronizado con Google Drive hace un momento',
+        fileId: result.fileId,
+        webViewLink: result.webViewLink
+      }));
+
+      addAuditLog(
+        'SINCRONIZACION_MANUAL_DRIVE',
+        'EXPORTACION',
+        'Base de datos institucional (flowrubrics_database.json) sincronizada exitosamente en Google Drive con control de versiones.'
+      );
+
+      const notif: PushNotification = {
+        id: `notif-${Date.now()}`,
+        title: 'Google Drive Sincronizado',
+        body: 'La base de datos central en Google Drive ha sido respaldada con éxito.',
+        timestamp: 'Ahora mismo',
+        type: 'EVALUATION',
+        read: false
+      };
+      setNotifications((prev) => [notif, ...prev]);
+      setLiveToast(notif);
+    } catch (err: any) {
+      console.error('Error during Drive sync:', err);
+      setDriveStatus((prev) => ({
+        ...prev,
+        status: 'ERROR',
+        lastSynced: 'Error al sincronizar con Google Drive'
+      }));
+    }
+  };
+
+  // Trigger Critical Security Alert Test
+  const handleTriggerSecurityAlert = () => {
+    addAuditLog(
+      'ALERTA_CRITICA_SEGURIDAD',
+      'SEGURIDAD',
+      'Intento de inicio de sesión sospechoso bloqueado por regla SOC2 (IP no autorizada). Token invalidado.',
+      'CRITICAL'
+    );
+    const alertNotif: PushNotification = {
+      id: `notif-${Date.now()}`,
+      title: '🚨 Alerta Crítica de Seguridad SOC2',
+      body: 'Se detectó y bloqueó un acceso fuera de horario habitual. Se forzó verificación MFA.',
+      timestamp: 'Ahora mismo',
+      type: 'SECURITY',
+      read: false
+    };
+    setNotifications((prev) => [alertNotif, ...prev]);
+    setLiveToast(alertNotif);
+  };
+
+  // Trigger Test Push
+  const handleTriggerTestPush = () => {
+    const testNotif: PushNotification = {
+      id: `notif-${Date.now()}`,
+      title: 'Recordatorio Push de Calificación',
+      body: 'Quedan 3 días para consolidar el corte 2026-2 de Proyecto de Práctica en Psicología.',
+      timestamp: 'Ahora mismo',
+      type: 'REMINDER',
+      read: false
+    };
+    setNotifications((prev) => [testNotif, ...prev]);
+    setLiveToast(testNotif);
+  };
+
+  // Login & Logout Handlers
+  const handleLoginSuccess = (user: TeacherUser) => {
+    setCurrentTeacher(user);
+    saveUserSession(user);
+    setIsAuthenticated(true);
+    const isCoord = user.role === 'COORDINADOR';
+    setIsCoordinatorSession(isCoord);
+    saveCoordinatorMasterSession(isCoord);
+    if (user.role === 'ESTUDIANTE') {
+      setActiveTab('student_portal');
+    } else if (isCoord) {
+      setActiveTab('coordinator_hub');
+    } else {
+      setActiveTab('grading');
+    }
+    addAuditLog(
+      'INICIO_SESION_INSTITUCIONAL',
+      'ACCESO',
+      `Inicio de sesión exitoso como ${user.name} (${user.role}).`
+    );
+  };
+
+  const handleLogout = () => {
+    clearUserSession();
+    setIsAuthenticated(false);
+    setIsCoordinatorSession(false);
+    addAuditLog(
+      'CIERRE_SESION_INSTITUCIONAL',
+      'ACCESO',
+      `El usuario ${currentTeacher.name} cerró su sesión institucional.`
+    );
+  };
+
+  // Handle teacher/role change with strict access restrictions (Coordinator has super-admin access)
+  const handleSelectTeacher = (teacher: TeacherUser) => {
+    // If NOT in a coordinator supervision session, enforce strict isolation
+    if (!isCoordinatorSession) {
+      // Restriction 1: Students cannot access Teacher or Coordinator profiles
+      if (currentTeacher.role === 'ESTUDIANTE' && teacher.role !== 'ESTUDIANTE') {
+        const securityAlert: PushNotification = {
+          id: `security-denied-${Date.now()}`,
+          title: 'Acceso Restringido (Perfil Estudiante)',
+          body: 'Los estudiantes no tienen autorización para acceder a los perfiles de Docente ni de Coordinación.',
+          timestamp: 'Ahora mismo',
+          type: 'SECURITY',
+          read: false
+        };
+        setNotifications((prev) => [securityAlert, ...prev]);
+        setLiveToast(securityAlert);
+        addAuditLog(
+          'ACCESO_DENEGADO_ESTUDIANTE',
+          'SEGURIDAD',
+          `Intento de acceso bloqueado: el perfil de estudiante intentó acceder a la cuenta de ${teacher.name} (${teacher.role}).`,
+          'CRITICAL'
+        );
+        return;
+      }
+
+      // Restriction 2: Teachers cannot access the Coordinator profile
+      if (currentTeacher.role !== 'COORDINADOR' && teacher.role === 'COORDINADOR') {
+        const securityAlert: PushNotification = {
+          id: `security-denied-coord-${Date.now()}`,
+          title: 'Acceso Restringido (Exclusivo Coordinación)',
+          body: 'Los docentes no tienen autorización para acceder al perfil de la Coordinación de Prácticas.',
+          timestamp: 'Ahora mismo',
+          type: 'SECURITY',
+          read: false
+        };
+        setNotifications((prev) => [securityAlert, ...prev]);
+        setLiveToast(securityAlert);
+        addAuditLog(
+          'ACCESO_DENEGADO_COORDINADOR',
+          'SEGURIDAD',
+          `Intento de acceso bloqueado: el docente ${currentTeacher.name} intentó acceder al perfil de Coordinación de Prácticas.`,
+          'CRITICAL'
+        );
+        return;
+      }
+    }
+
+    setCurrentTeacher(teacher);
+    saveUserSession(teacher);
+    if (teacher.role === 'ESTUDIANTE') {
+      setActiveTab('student_portal');
+    } else if (teacher.role === 'COORDINADOR') {
+      setActiveTab('coordinator_hub');
+    } else {
+      if (activeTab === 'student_portal' || activeTab === 'coordinator_hub' || activeTab === 'teachers_admin' || activeTab === 'security_soc2') {
+        setActiveTab('grading');
+      }
+    }
+    addAuditLog(
+      'CAMBIO_PERFIL_ACTIVO',
+      'ACCESO',
+      `Sesión activa ${isCoordinatorSession ? '(Supervisión de Coordinación) ' : ''}verificada al perfil: ${teacher.name} (${teacher.role})`
+    );
+  };
+
+  // Return to Coordinator Profile
+  const handleResetToCoordinator = () => {
+    const coord = teachers.find((t) => t.role === 'COORDINADOR') || teachers[0];
+    setCurrentTeacher(coord);
+    saveUserSession(coord);
+    setActiveTab('coordinator_hub');
+    addAuditLog(
+      'RETORNO_PERFIL_COORDINACION',
+      'ACCESO',
+      `El Coordinador de Prácticas regresó a su panel de control central.`
+    );
+  };
+
+  // Backup & Restore State Handlers
+  const handleRestoreState = (restored: FlowRubricsAppState) => {
+    if (restored.semesters) setSemesters(restored.semesters);
+    if (restored.activeSemester) setActiveSemester(restored.activeSemester);
+    if (restored.practiceRubrics) setPracticeRubrics(restored.practiceRubrics);
+    if (restored.activeRubricId) setActiveRubricId(restored.activeRubricId);
+    if (restored.criteria) setCriteria(restored.criteria);
+    if (restored.students) setStudents(restored.students);
+    if (restored.agencies) setAgencies(restored.agencies);
+    if (restored.grades) setGrades(restored.grades);
+    if (restored.finalRubricConfig) setFinalRubricConfig(restored.finalRubricConfig);
+    if (restored.teachers) setTeachers(restored.teachers);
+    if (restored.currentTeacher) setCurrentTeacher(restored.currentTeacher);
+    if (restored.studentEmails) setStudentEmails(restored.studentEmails);
+    if (restored.auditLogs) setAuditLogs(restored.auditLogs);
+    if (restored.securitySettings) setSecuritySettings(restored.securitySettings);
+    if (restored.notifications) setNotifications(restored.notifications);
+    if (restored.driveStatus) setDriveStatus(restored.driveStatus);
+
+    saveStoredAppState(restored);
+
+    addAuditLog(
+      'RESTAURACION_COPIA_RESPALDO',
+      'CONFIGURACION',
+      `Restauración completa de datos ejecutada desde archivo JSON. Registrados ${restored.students?.length || 0} estudiantes.`
+    );
+
+    const toast: PushNotification = {
+      id: `notif-${Date.now()}`,
+      title: 'Copia de Respaldo Restaurada',
+      body: `Se restablecieron ${restored.students?.length || 0} estudiantes y ${restored.practiceRubrics?.length || 0} rúbricas desde el respaldo.`,
+      timestamp: 'Ahora mismo',
+      type: 'EVALUATION',
+      read: false
+    };
+    setNotifications((prev) => [toast, ...prev]);
+    setLiveToast(toast);
+  };
+
+  const handleResetToDefaults = () => {
+    clearStoredAppState();
+    setSemesters(INITIAL_SEMESTERS);
+    setActiveSemester('2026-2');
+    setPracticeRubrics(INITIAL_PRACTICE_RUBRICS);
+    setActiveRubricId(INITIAL_PRACTICE_RUBRICS[0]?.id || 'rubric-1');
+    setCriteria(INITIAL_CRITERIA);
+    setStudents(INITIAL_STUDENTS);
+    setAgencies(INITIAL_AGENCIES);
+    setGrades(INITIAL_GRADES);
+    setFinalRubricConfig(INITIAL_FINAL_RUBRIC_CONFIG);
+    setTeachers(INITIAL_TEACHERS);
+    setCurrentTeacher(INITIAL_TEACHERS[0]);
+    setStudentEmails(INITIAL_STUDENT_EMAILS);
+    setAuditLogs(INITIAL_AUDIT_LOGS);
+    setSecuritySettings(INITIAL_SECURITY_SETTINGS);
+    setNotifications(INITIAL_NOTIFICATIONS);
+
+    addAuditLog(
+      'RESTABLECIMIENTO_DATOS_FABRICA',
+      'CONFIGURACION',
+      'El sistema restableció todos los datos a los valores de fábrica institucionales.',
+      'WARNING'
+    );
+
+    const toast: PushNotification = {
+      id: `notif-${Date.now()}`,
+      title: 'Datos Restablecidos a Fábrica',
+      body: 'Se han restablecido los estudiantes, rúbricas y configuraciones por defecto.',
+      timestamp: 'Ahora mismo',
+      type: 'SECURITY',
+      read: false
+    };
+    setNotifications((prev) => [toast, ...prev]);
+    setLiveToast(toast);
+  };
+
+  // Handle new semester creation with option to duplicate existing rubrics
+  const handleCreateSemester = (newSemester: AcademicSemester, selectedRubricIdsToClone: string[]) => {
+    const clonedRubrics: PracticeRubric[] = selectedRubricIdsToClone
+      .map((rubricId) => {
+        const sourceRubric = practiceRubrics.find((r) => r.id === rubricId);
+        if (!sourceRubric) return null;
+        return {
+          ...sourceRubric,
+          id: `rubric-${newSemester.code}-${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 4)}`,
+          name: `${sourceRubric.name} (${newSemester.code})`,
+          semester: newSemester.code,
+          criteria: sourceRubric.criteria.map((c) => ({
+            ...c,
+            id: `crit-${newSemester.code}-${Math.random().toString(36).substr(2, 6)}`
+          }))
+        };
+      })
+      .filter(Boolean) as PracticeRubric[];
+
+    setPracticeRubrics((prev) => [...prev, ...clonedRubrics]);
+    setSemesters((prev) => [
+      ...prev,
+      {
+        ...newSemester,
+        rubricIds: [...newSemester.rubricIds, ...clonedRubrics.map((r) => r.id)]
+      }
+    ]);
+
+    if (newSemester.status === 'ACTIVO') {
+      setActiveSemester(newSemester.code);
+      if (clonedRubrics.length > 0) {
+        setActiveRubricId(clonedRubrics[0].id);
+        setCriteria(clonedRubrics[0].criteria);
+      }
+    }
+
+    addAuditLog(
+      'CREACION_SEMESTRE_ACADEMICO',
+      'RUBRICA',
+      `Coordinador creó el semestre ${newSemester.code} ("${newSemester.name}") y vinculó ${clonedRubrics.length} rúbricas institucionales replicadas.`
+    );
+  };
+
+  // Handle active semester selection
+  const handleSelectActiveSemester = (semesterCode: string) => {
+    setActiveSemester(semesterCode);
+    const semesterRubric = practiceRubrics.find((r) => r.semester === semesterCode);
+    if (semesterRubric) {
+      setActiveRubricId(semesterRubric.id);
+      setCriteria(semesterRubric.criteria);
+    }
+    addAuditLog(
+      'CAMBIO_SEMESTRE_ACTIVO',
+      'CONFIGURACION',
+      `Coordinación cambió el semestre activo de trabajo a ${semesterCode}.`
+    );
+  };
+
+  // Agency handlers
+  const handleAddAgency = (newAgency: Omit<PracticeAgency, 'id'>) => {
+    const agency: PracticeAgency = {
+      ...newAgency,
+      id: `agency-${Date.now().toString(36)}-${Math.random().toString(36).substr(2, 4)}`
+    };
+    setAgencies((prev) => [...prev, agency]);
+    addAuditLog(
+      'CREACION_AGENCIA_PRACTICA',
+      'ACCESO',
+      `Coordinación registró la agencia de práctica "${agency.name}" en el ámbito "${agency.psychologyField}".`
+    );
+  };
+
+  const handleUpdateAgency = (agencyId: string, updated: Partial<PracticeAgency>) => {
+    setAgencies((prev) =>
+      prev.map((a) => (a.id === agencyId ? { ...a, ...updated } : a))
+    );
+    addAuditLog(
+      'ACTUALIZACION_AGENCIA_PRACTICA',
+      'ACCESO',
+      `Coordinación actualizó la información de la agencia de práctica (ID: ${agencyId}).`
+    );
+  };
+
+  const handleDeleteAgency = (agencyId: string) => {
+    const target = agencies.find((a) => a.id === agencyId);
+    setAgencies((prev) => prev.filter((a) => a.id !== agencyId));
+    addAuditLog(
+      'ELIMINACION_AGENCIA_PRACTICA',
+      'ACCESO',
+      `Coordinación eliminó la agencia de práctica "${target?.name || agencyId}".`,
+      'WARNING'
+    );
+  };
+
+  // Bulk import cohort handler (Excel, Word, PDF)
+  // Ensures all students, teachers, and agencies from the uploaded document are created and tracked!
+  const handleBulkImportCohorte = (data: {
+    teachers: TeacherUser[];
+    students: Student[];
+    agencies: PracticeAgency[];
+  }) => {
+    // 1. Incorporate and register all teachers from the document
+    if (data.teachers.length > 0) {
+      setTeachers((prev) => {
+        const existingEmails = new Map(prev.map((t) => [t.email.toLowerCase(), t]));
+        const updated = [...prev];
+        data.teachers.forEach((newTch) => {
+          if (!existingEmails.has(newTch.email.toLowerCase())) {
+            updated.push(newTch);
+            existingEmails.set(newTch.email.toLowerCase(), newTch);
+          }
+        });
+        return updated;
+      });
+    }
+
+    // 2. Incorporate and register all practice agencies from the document
+    if (data.agencies.length > 0) {
+      setAgencies((prev) => {
+        const existingNames = new Map(prev.map((a) => [a.name.toLowerCase().trim(), a]));
+        const updated = [...prev];
+        data.agencies.forEach((newAg, idx) => {
+          const key = newAg.name.toLowerCase().trim();
+          if (!existingNames.has(key)) {
+            const registeredAgency: PracticeAgency = {
+              id: newAg.id || `agency-imp-${Date.now().toString(36)}-${idx}`,
+              name: newAg.name,
+              psychologyField: newAg.psychologyField || 'Clínica',
+              address: newAg.address || 'Medellín, Antioquia',
+              city: newAg.city || 'Medellín',
+              externalSupervisor: newAg.externalSupervisor || 'Por asignar',
+              contactEmail: newAg.contactEmail || 'contacto@agencia.edu.co',
+              phone: newAg.phone || '+57 (604) 444-0000',
+              semester: newAg.semester || activeSemester
+            };
+            updated.push(registeredAgency);
+            existingNames.set(key, registeredAgency);
+          }
+        });
+        return updated;
+      });
+    }
+
+    // 3. Create and track ALL students present in the document
+    if (data.students.length > 0) {
+      setStudents((prev) => {
+        const studentMap = new Map(prev.map((s) => [s.code, s]));
+        data.students.forEach((importedStu) => {
+          const existing = studentMap.get(importedStu.code);
+          if (existing) {
+            studentMap.set(importedStu.code, {
+              ...existing,
+              ...importedStu,
+              id: existing.id
+            });
+          } else {
+            studentMap.set(importedStu.code, importedStu);
+          }
+        });
+        return Array.from(studentMap.values());
+      });
+
+      // Ensure every student has an initialized evaluation grade entry
+      setGrades((prev) => {
+        const nextGrades = { ...prev };
+        data.students.forEach((stu) => {
+          if (!nextGrades[stu.id]) {
+            nextGrades[stu.id] = {
+              studentId: stu.id,
+              evaluations: {},
+              teacherComments: ''
+            };
+          }
+        });
+        return nextGrades;
+      });
+    }
+
+    addAuditLog(
+      'IMPORTACION_MASIVA_COHORTE_COMPLETA',
+      'ACCESO',
+      `Carga masiva procesada: ${data.students.length} practicantes creados, ${data.teachers.length} docentes vinculados y ${data.agencies.length} agencias registradas para el semestre ${activeSemester}.`
+    );
+
+    const notif: PushNotification = {
+      id: `notif-bulk-${Date.now()}`,
+      title: 'Carga Masiva de Cohorte Exitosa',
+      body: `Se incorporaron ${data.students.length} estudiantes, ${data.teachers.length} docentes y ${data.agencies.length} agencias de práctica al semestre ${activeSemester}.`,
+      timestamp: 'Ahora mismo',
+      type: 'EVALUATION',
+      read: false
+    };
+    setNotifications((prev) => [notif, ...prev]);
+    setLiveToast(notif);
+  };
+
+  // Role-based Tab Protection Guard
+  useEffect(() => {
+    if (currentTeacher.role === 'ESTUDIANTE') {
+      if (activeTab !== 'student_portal' && activeTab !== 'final_rubric' && activeTab !== 'rubric_editor') {
+        setActiveTab('student_portal');
+      }
+    } else if (currentTeacher.role !== 'COORDINADOR') {
+      if (activeTab === 'coordinator_hub' || activeTab === 'teachers_admin' || activeTab === 'security_soc2') {
+        setActiveTab('grading');
+      }
+    }
+  }, [currentTeacher.role, activeTab]);
+
+  // Filter students strictly by role and teacher assignment (RBAC)
+  // Coordinator: sees 100% of cohort across the organization
+  // Teacher/Evaluator: sees ONLY their assigned students
+  // Student: sees ONLY their own student record
+  const visibleStudents = useMemo(() => {
+    if (currentTeacher.role === 'COORDINADOR') {
+      return students;
+    }
+    if (currentTeacher.role === 'ESTUDIANTE') {
+      return students.filter((s) => s.id === currentTeacher.assignedStudentId);
+    }
+    // Docente Evaluador / Tutor de Práctica: solo practicantes asignados a este docente
+    return students.filter((s) => {
+      const isDirectlyAssigned = s.assignedTeacherId === currentTeacher.id;
+      const isInTeacherList = currentTeacher.assignedStudentIds && currentTeacher.assignedStudentIds.includes(s.id);
+      return isDirectlyAssigned || isInTeacherList;
+    });
+  }, [students, currentTeacher]);
+
+  // Calculated stats for badge indicators based on visible population
+  const fullyEvaluatedCount = visibleStudents.filter(
+    (s) => calculateStudentResult(s, grades[s.id], criteria).isComplete
+  ).length;
+
+  const pendingEmailsCount = visibleStudents.filter(
+    (s) => calculateStudentResult(s, grades[s.id], criteria).gradedCount > 0 && !grades[s.id]?.emailSent
+  ).length;
+
+  if (!isAuthenticated) {
+    return (
+      <>
+        <LoginView onLoginSuccess={handleLoginSuccess} />
+        <Toaster />
+      </>
+    );
+  }
+
+  return (
+    <div className="h-screen w-screen overflow-hidden bg-slate-100 flex flex-col font-sans">
+      {/* Coordinator Supervision Master Banner */}
+      {isCoordinatorSession && currentTeacher.role !== 'COORDINADOR' && (
+        <CoordinatorAccessBanner
+          currentViewingRole={currentTeacher.role}
+          currentViewingName={currentTeacher.name}
+          onResetToCoordinator={handleResetToCoordinator}
+          onSwitchToUser={handleSelectTeacher}
+          allTeachers={teachers}
+        />
+      )}
+
+      {/* Top Google Workspace Navbar */}
+      <Navbar
+        currentTeacher={currentTeacher}
+        onSelectTeacher={handleSelectTeacher}
+        teachers={teachers}
+        driveStatus={driveStatus}
+        onSyncDrive={handleTriggerSync}
+        notifications={notifications}
+        onOpenNotifications={() => setIsNotificationDrawerOpen(true)}
+        onOpenMfaModal={() => setIsMfaModalOpen(true)}
+        onOpenSemesterReport={() => setIsSemesterModalOpen(true)}
+        onOpenDriveModal={() => setIsDriveModalOpen(true)}
+        isCoordinatorSession={isCoordinatorSession}
+        activeSemesterCode={activeSemester}
+        onOpenSemesterModal={() => setIsSemesterManagerOpen(true)}
+        onOpenBackupModal={() => setIsBackupModalOpen(true)}
+        onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
+        onLogout={handleLogout}
+      />
+
+      {/* Superposed Sidebar Drawer (Root level so it layers over Navbar and Banner) */}
+      <Sidebar
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+        onToggleOpen={() => setIsSidebarOpen((prev) => !prev)}
+        pendingEmailsCount={pendingEmailsCount}
+        evaluatedStudentsCount={fullyEvaluatedCount}
+        totalStudentsCount={visibleStudents.length}
+        currentTeacher={currentTeacher}
+      />
+
+      {/* Main Workspace Layout */}
+      <div className="flex flex-1 min-h-0 overflow-hidden relative">
+        <main className="flex-1 overflow-y-auto p-3 sm:p-5 md:p-6 min-w-0 bg-slate-100 w-full">
+          <div className="w-full pb-12">
+            {/* Student View (Portal Read-Only) */}
+            {activeTab === 'student_portal' && (
+              <StudentPortalView
+                students={students}
+            criteria={criteria}
+            grades={grades}
+            activeStudentId={currentTeacher.assignedStudentId}
+            evaluatorName={currentTeacher.name}
+            onAddAuditLog={addAuditLog}
+            studentEmails={studentEmails}
+            practiceRubrics={practiceRubrics}
+            activeRubricId={activeRubricId}
+            onSelectRubricId={handleSelectRubricId}
+          />
+        )}
+
+        {/* Coordinator Hub View */}
+        {activeTab === 'coordinator_hub' && (
+          <CoordinatorDashboardView
+            students={students}
+            criteria={criteria}
+            grades={grades}
+            teachers={teachers}
+            coordinatorName={currentTeacher.name}
+            onOpenStudentModal={(student) => setSelectedStudentForModal(student)}
+            onOpenSemesterReport={() => setIsSemesterModalOpen(true)}
+            onAddAuditLog={addAuditLog}
+            onNavigateTab={setActiveTab}
+            onOpenSemesterManager={() => setIsSemesterManagerOpen(true)}
+            activeSemesterCode={activeSemester}
+          />
+        )}
+
+        {activeTab === 'grading' && (
+          <GradingSheetView
+            students={visibleStudents}
+            criteria={criteria}
+            grades={grades}
+            onUpdateGrade={handleUpdateGrade}
+            onOpenStudentModal={(student) => setSelectedStudentForModal(student)}
+            currentEvaluatorName={currentTeacher.name}
+            currentTeacher={currentTeacher}
+            onAddAuditLog={addAuditLog}
+            userRole={currentTeacher.role}
+            onSendStudentEmail={handleSendStudentEmail}
+            onUpdateStudentEmail={handleUpdateStudentEmail}
+            activeRubricName={practiceRubrics.find((r) => r.id === activeRubricId)?.title}
+          />
+        )}
+
+        {activeTab === 'rubric_editor' && (
+          <RubricEditorView
+            criteria={criteria}
+            onSaveCriteria={setCriteria}
+            onAddAuditLog={addAuditLog}
+            userRole={currentTeacher.role}
+            practiceRubrics={practiceRubrics}
+            onSaveRubrics={handleSaveRubrics}
+            activeRubricId={activeRubricId}
+            onSelectRubricId={handleSelectRubricId}
+            activeSemester={activeSemester}
+            availableSemesters={semesters.map((s) => s.code)}
+          />
+        )}
+
+        {activeTab === 'group_stats' && (
+          <GroupStatisticsView
+            students={visibleStudents}
+            grades={grades}
+            criteria={criteria}
+            onOpenSemesterReport={() => setIsSemesterModalOpen(true)}
+          />
+        )}
+
+        {activeTab === 'email_reports' && (
+          <EmailReportsView
+            students={visibleStudents}
+            grades={grades}
+            criteria={criteria}
+            onMarkEmailSent={handleSendStudentEmail}
+            currentEvaluatorName={currentTeacher.name}
+            currentTeacher={currentTeacher}
+            onUpdateStudentEmail={handleUpdateStudentEmail}
+            onAddAuditLog={addAuditLog}
+            activeRubricName={practiceRubrics.find((r) => r.id === activeRubricId)?.title}
+            studentEmails={studentEmails}
+          />
+        )}
+
+        {/* Final Semester Consolidated Rubric View */}
+        {activeTab === 'final_rubric' && (
+          <FinalSemesterRubricView
+            students={visibleStudents}
+            allRubrics={practiceRubrics}
+            finalRubricConfig={finalRubricConfig}
+            onUpdateFinalRubricConfig={setFinalRubricConfig}
+            grades={grades}
+            onUpdateGrade={handleUpdateGrade}
+            onUpdateComments={handleUpdateComments}
+            userRole={currentTeacher.role}
+            currentEvaluatorName={currentTeacher.name}
+            currentTeacher={currentTeacher}
+            onAddAuditLog={addAuditLog}
+            onSendStudentEmail={handleSendStudentEmail}
+            onUpdateStudentEmail={handleUpdateStudentEmail}
+            studentEmails={studentEmails}
+            onNavigateToProductRubric={(rubricId) => {
+              setActiveRubricId(rubricId);
+              const r = practiceRubrics.find((x) => x.id === rubricId);
+              if (r) setCriteria(r.criteria);
+              setActiveTab('grading');
+            }}
+          />
+        )}
+
+        {activeTab === 'teachers_admin' && (
+          <TeachersAdminView
+            teachers={teachers}
+            students={students}
+            agencies={agencies}
+            onAddTeacher={handleAddTeacher}
+            onUpdateTeacherRole={handleUpdateTeacherRole}
+            onToggleTeacherStatus={handleToggleTeacherStatus}
+            onDeleteTeacher={handleDeleteTeacher}
+            onAddAuditLog={addAuditLog}
+            onUpdateStudentAssignment={handleUpdateStudentAssignment}
+            onUpdateStudentAgency={handleUpdateStudentAgency}
+            activeSemester={activeSemester}
+            availableSemesters={semesters.map((s) => s.code)}
+            onBulkImportCohorte={handleBulkImportCohorte}
+            onAddAgency={handleAddAgency}
+            onUpdateAgency={handleUpdateAgency}
+            onDeleteAgency={handleDeleteAgency}
+          />
+        )}
+
+        {activeTab === 'security_soc2' && (
+          <SecuritySOC2View
+            auditLogs={auditLogs}
+            securitySettings={securitySettings}
+            onUpdateSecuritySettings={setSecuritySettings}
+            onTriggerSecurityAlert={handleTriggerSecurityAlert}
+            onOpenMfaModal={() => setIsMfaModalOpen(true)}
+          />
+        )}
+          </div>
+        </main>
+      </div>
+
+      {/* Student Detailed Evaluation Modal */}
+      {selectedStudentForModal && (
+        <StudentEvaluationModal
+          student={selectedStudentForModal}
+          allStudents={students}
+          criteria={criteria}
+          grades={grades}
+          onUpdateGrade={handleUpdateGrade}
+          onUpdateComments={handleUpdateComments}
+          onClose={() => setSelectedStudentForModal(null)}
+          onSelectStudent={(s) => setSelectedStudentForModal(s)}
+          evaluatorName={currentTeacher.name}
+          onAddAuditLog={addAuditLog}
+          userRole={currentTeacher.role}
+        />
+      )}
+
+      {/* Semester Report Modal */}
+      {isSemesterModalOpen && (
+        <SemesterReportModal
+          students={students}
+          grades={grades}
+          criteria={criteria}
+          coordinatorName={currentTeacher.name}
+          onClose={() => setIsSemesterModalOpen(false)}
+        />
+      )}
+
+      {/* Google Drive Integration Modal */}
+      {isDriveModalOpen && (
+        <DriveSyncModal
+          driveStatus={driveStatus}
+          students={visibleStudents}
+          grades={grades}
+          criteria={criteria}
+          currentTeacher={currentTeacher}
+          onClose={() => setIsDriveModalOpen(false)}
+          onUpdateDriveStatus={(updates) =>
+            setDriveStatus((prev) => ({ ...prev, ...updates }))
+          }
+          onTriggerSync={handleTriggerSync}
+          onToggleAutoSync={() =>
+            setDriveStatus((prev) => ({ ...prev, autoSync: !prev.autoSync }))
+          }
+        />
+      )}
+
+      {/* MFA Configuration Modal */}
+      {isMfaModalOpen && (
+        <MfaModal
+          currentTeacher={currentTeacher}
+          onClose={() => setIsMfaModalOpen(false)}
+          onToggleMfa={(tId, enabled) => {
+            setTeachers((prev) =>
+              prev.map((t) => (t.id === tId ? { ...t, mfaEnabled: enabled } : t))
+            );
+            if (currentTeacher.id === tId) {
+              setCurrentTeacher((prev) => ({ ...prev, mfaEnabled: enabled }));
+            }
+          }}
+          onAddAuditLog={addAuditLog}
+        />
+      )}
+
+      {/* Push Notifications Drawer */}
+      <PushNotificationDrawer
+        notifications={notifications}
+        isOpen={isNotificationDrawerOpen}
+        onClose={() => setIsNotificationDrawerOpen(false)}
+        onMarkAllAsRead={() =>
+          setNotifications((prev) => prev.map((n) => ({ ...n, read: true })))
+        }
+        onClearAll={() => setNotifications([])}
+        onTriggerTestPush={handleTriggerTestPush}
+      />
+
+      {/* shadcn/ui Sonner Notification Toaster */}
+      <Toaster />
+
+      {/* Semester Management Modal */}
+      {isSemesterManagerOpen && (
+        <SemesterManagerModal
+          semesters={semesters}
+          activeSemesterCode={activeSemester}
+          existingRubrics={practiceRubrics}
+          onClose={() => setIsSemesterManagerOpen(false)}
+          onCreateSemester={handleCreateSemester}
+          onSelectActiveSemester={handleSelectActiveSemester}
+          userRole={currentTeacher.role}
+        />
+      )}
+
+      {/* Backup & Restore Institutional Modal */}
+      {isBackupModalOpen && (
+        <BackupRestoreModal
+          appState={{
+            semesters,
+            activeSemester,
+            practiceRubrics,
+            activeRubricId,
+            criteria,
+            students,
+            agencies,
+            grades,
+            finalRubricConfig,
+            teachers,
+            currentTeacher,
+            studentEmails,
+            auditLogs,
+            securitySettings,
+            notifications,
+            driveStatus
+          }}
+          onClose={() => setIsBackupModalOpen(false)}
+          onRestoreState={handleRestoreState}
+          onResetToDefaults={handleResetToDefaults}
+        />
+      )}
+    </div>
+  );
+}

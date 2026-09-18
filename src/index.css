@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@theme {
+  --color-amigo-blue: #007b99;
+  --color-amigo-blue-dark: #006077;
+  --color-amigo-blue-light: #e6f4f7;
+  --color-amigo-orange: #f39200;
+  --color-amigo-orange-dark: #cc7a00;
+  --color-amigo-orange-light: #fef5e6;
+  --color-amigo-gray: #848585;
+  --color-amigo-gray-light: #f4f5f5;
+  --color-amigo-gray-dark: #4a4a4a;
+}
+
+/* Clases de utilidad institucional FlowRubrics */
+.bg-amigo-blue {
+  background-color: #007b99;
+}
+
+.hover\:bg-amigo-blue-dark:hover {
+  background-color: #006077;
+}
+
+.text-amigo-blue {
+  color: #007b99;
+}
+
+.border-amigo-blue {
+  border-color: #007b99;
+}
+
+.bg-amigo-blue-light {
+  background-color: #e6f4f7;
+}
+
+.bg-amigo-orange {
+  background-color: #f39200;
+}
+
+.hover\:bg-amigo-orange-dark:hover {
+  background-color: #cc7a00;
+}
+
+.text-amigo-orange {
+  color: #f39200;
+}
+
+.border-amigo-orange {
+  border-color: #f39200;
+}
+
+.bg-amigo-orange-light {
+  background-color: #fef5e6;
+}
+
+.text-amigo-gray {
+  color: #848585;
+}
+
+.border-amigo-gray {
+  border-color: #848585;
+}
+
+/* Efecto de textura corporativa FlowRubrics */
+.bg-amigo-pattern {
+  background-color: #ffffff;
+  background-image: radial-gradient(#007b99 0.75px, transparent 0.75px), radial-gradient(#f39200 0.75px, #ffffff 0.75px);
+  background-size: 30px 30px;
+  background-position: 0 0, 15px 15px;
+  background-opacity: 0.05;
+}

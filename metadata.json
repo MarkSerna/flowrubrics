@@ -1,0 +1,6 @@
+{
+  "name": "FlowRubrics - Evaluación por Rúbricas",
+  "description": "Plataforma integral de evaluación por rúbricas compatible con Google Workspace para automatizar calificaciones, reportes PDF individuales, sincronización con Drive, gestión de docentes y auditoría SOC2.",
+  "requestFramePermissions": ["notifications"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "FlowRubrics - Sistema Universal de Evaluación por Rúbricas",
+  "short_name": "FlowRubrics",
+  "version": "1.0.0",
+  "description": "Plataforma de evaluación por rúbricas compatible con Google Workspace para automatizar calificaciones, reportes certificados en PDF, sincronización directa con Google Drive y despacho vía Gmail.",
+  "oauth_scopes": [
+    "https://www.googleapis.com/auth/drive.file",
+    "https://www.googleapis.com/auth/gmail.send",
+    "https://www.googleapis.com/auth/userinfo.email",
+    "https://www.googleapis.com/auth/userinfo.profile"
+  ],
+  "primary_category": "EDUCATION",
+  "secondary_category": "ADMINISTRATIVE_TOOLS",
+  "support_url": "https://flowrubrics.app/support",
+  "terms_of_service_url": "https://flowrubrics.app/terms",
+  "privacy_policy_url": "https://flowrubrics.app/privacy",
+  "icons": {
+    "128": "/icon-128.png",
+    "32": "/favicon.ico"
+  },
+  "install_mode": "BOTH",
+  "visibility": "PUBLIC",
+  "distribution": {
+    "multi_tenant": true,
+    "any_google_workspace_domain": true
+  }
+}
