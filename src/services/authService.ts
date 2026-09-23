@@ -155,7 +155,6 @@ export function findUserByCredentials(emailOrKeyword: string): TeacherUser | nul
     query === 'coordinador@flowrubrics.app' ||
     query === 'pamela' ||
     query === 'pamela.santa88@gmail.com' ||
-    query === 'marcoesernal@gmail.com' ||
     query === 'admin' ||
     query.endsWith('@gmail.com') ||
     query.includes('@')
@@ -179,9 +178,7 @@ export function findUserByCredentials(emailOrKeyword: string): TeacherUser | nul
     
     // User's customized display name
     let userName = 'Dra. Pamela Santa (Coordinadora)';
-    if (query === 'marcoesernal@gmail.com') {
-      userName = 'Dr. Marco Esteban Serna (Administrador)';
-    } else if (query !== 'pamela.santa88@gmail.com' && query !== 'pamela' && query.includes('@')) {
+    if (query !== 'pamela.santa88@gmail.com' && query !== 'pamela' && query.includes('@')) {
       const namePart = query.split('@')[0].replace(/[._-]/g, ' ');
       const capitalized = namePart.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
       userName = `${capitalized} (Administrador)`;
