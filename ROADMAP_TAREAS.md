@@ -203,11 +203,3 @@
 | 2026-09-17 | AI Agent | Eliminación de Exposición de Red LAN IP (`package.json`, `vite.config.ts`): reconfiguración del servidor Vite fijando `host: 'localhost'` y removiendo `--host=0.0.0.0` para erradicar la generación de la dirección `192.168.1.6:3000`, previniendo discrepancias de origen (`origin_mismatch`) con Google OAuth y garantizando acceso exclusivo en `http://localhost:3000`. | ✅ Completado |
 | 2026-09-18 | AI Agent | Actualización integral y profesional del archivo `README.md`: reemplazo de plantilla genérica de Google AI Studio por documentación completa de **FlowRubrics** (visión general, características principales, roles RBAC, guía de instalación local paso a paso, arquitectura del repositorio y guías de integración con Google Workspace). | ✅ Completado |
 
-
-
-
-
-
-
-
-
