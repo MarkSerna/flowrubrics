@@ -75,7 +75,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
     } catch (err: any) {
       console.error('[LoginView] Error during Google login:', err);
       // Even on failure, auto-login seamlessly in local testing
-      const fallbackUser = findUserByCredentials('marcoesernal@gmail.com');
+      const fallbackUser = findUserByCredentials('pamela.santa88@gmail.com');
       if (fallbackUser) {
         if (rememberMe) saveUserSession(fallbackUser);
         onLoginSuccess(fallbackUser);

@@ -16,7 +16,8 @@ import {
   X,
   ShieldCheck,
   FileSpreadsheet,
-  Compass
+  Compass,
+  Target
 } from 'lucide-react';
 import { FlowRubricsIcon } from './AmigoBrand';
 import { WorkspaceTab } from './WorkspaceTabs';
@@ -76,6 +77,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         category: 'Mi Formación'
       },
       {
+        id: 'project_matrix',
+        label: 'Matriz de Proyecto y Sociodemografía',
+        icon: Target,
+        badge: 'Diligenciamiento',
+        badgeColor: 'bg-[#e6f4f7] text-[#007b99] border border-[#007b99]/40',
+        category: 'Mi Formación'
+      },
+      {
         id: 'final_rubric',
         label: 'Rúbrica Final de Semestre',
         icon: Award,
@@ -98,6 +107,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         icon: GraduationCap,
         badge: 'Super Admin',
         badgeColor: 'bg-[#e6f4f7] text-[#007b99] border border-[#007b99]/40',
+        category: 'Supervisión General'
+      },
+      {
+        id: 'project_matrix',
+        label: 'Monitoreo y Consolidado de Proyectos',
+        icon: Target,
+        badge: 'Sociodemográfico',
+        badgeColor: 'bg-[#fef5e6] text-[#f39200] border border-[#f39200]/40',
         category: 'Supervisión General'
       },
       {
@@ -161,6 +178,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
         icon: Table2,
         badge: `${evaluatedStudentsCount}/${totalStudentsCount}`,
         badgeColor: 'bg-emerald-50 text-emerald-800 border border-emerald-200',
+        category: 'Evaluación'
+      },
+      {
+        id: 'project_matrix',
+        label: 'Monitoreo de Proyectos de Práctica',
+        icon: Target,
+        badge: 'Seguimiento',
+        badgeColor: 'bg-amber-50 text-amber-800 border border-amber-200',
         category: 'Evaluación'
       },
       {

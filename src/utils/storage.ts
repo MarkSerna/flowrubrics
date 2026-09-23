@@ -15,7 +15,8 @@ import {
   AuditLogEntry, 
   SecuritySettings, 
   PushNotification, 
-  DriveSyncStatus 
+  DriveSyncStatus,
+  PracticeProjectEvaluation
 } from '../types';
 
 export const FLOWRUBRICS_STORAGE_KEY = 'FLOWRUBRICS_DATA_V1';
@@ -31,6 +32,7 @@ export interface FlowRubricsAppState {
   agencies: PracticeAgency[];
   grades: Record<string, StudentGrade>;
   finalRubricConfig: FinalSemesterRubricConfig;
+  practiceProjects?: Record<string, PracticeProjectEvaluation>;
   teachers: TeacherUser[];
   currentTeacher: TeacherUser;
   studentEmails: StudentEmailMessage[];

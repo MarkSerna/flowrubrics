@@ -20,13 +20,13 @@ export const TEST_PROFILES: Record<'COORDINADOR' | 'DOCENTE' | 'ESTUDIANTE', Tes
   COORDINADOR: {
     id: 'tch-2',
     role: 'COORDINADOR',
-    name: 'Dr. Marco Esteban Serna',
-    email: 'marcoesernal@gmail.com',
-    testEmail: 'coordinador@flowrubrics.app',
-    title: 'Coordinador General (Superadmin)',
+    name: 'Dra. Pamela Santa',
+    email: 'pamela.santa88@gmail.com',
+    testEmail: 'pamela.santa88@gmail.com',
+    title: 'Coordinadora General (Superadmin)',
     badge: 'Superadmin • Acceso Total',
     description: 'Acceso total a la cohorte completa (12 practicantes), administración de docentes, semestres, agencias y auditoría SOC2.',
-    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
     scopeSummary: '12 practicantes • 8 módulos habilitados',
     assignedStudentIds: ['std-1', 'std-2', 'std-3', 'std-4', 'std-5', 'std-6', 'std-7', 'std-8', 'std-9', 'std-10', 'std-11', 'std-12']
   },
@@ -153,6 +153,8 @@ export function findUserByCredentials(emailOrKeyword: string): TeacherUser | nul
   if (
     query === 'coordinador' ||
     query === 'coordinador@flowrubrics.app' ||
+    query === 'pamela' ||
+    query === 'pamela.santa88@gmail.com' ||
     query === 'marcoesernal@gmail.com' ||
     query === 'admin' ||
     query.endsWith('@gmail.com') ||
@@ -164,7 +166,7 @@ export function findUserByCredentials(emailOrKeyword: string): TeacherUser | nul
       name: p.name,
       email: p.email,
       role: p.role,
-      department: 'Coordinación General de Prácticas y Proyectos',
+      department: 'Coordinación General de Prácticas y Proyectos (Superadmin)',
       status: 'ACTIVO',
       mfaEnabled: true,
       lastLogin: 'En línea ahora',
@@ -173,11 +175,13 @@ export function findUserByCredentials(emailOrKeyword: string): TeacherUser | nul
     };
 
     // User's actual email
-    const userEmail = query.includes('@') ? query : 'marcoesernal@gmail.com';
+    const userEmail = query.includes('@') ? query : 'pamela.santa88@gmail.com';
     
     // User's customized display name
-    let userName = 'Dr. Marco Esteban Serna (Administrador)';
-    if (query !== 'marcoesernal@gmail.com' && query.includes('@')) {
+    let userName = 'Dra. Pamela Santa (Coordinadora)';
+    if (query === 'marcoesernal@gmail.com') {
+      userName = 'Dr. Marco Esteban Serna (Administrador)';
+    } else if (query !== 'pamela.santa88@gmail.com' && query !== 'pamela' && query.includes('@')) {
       const namePart = query.split('@')[0].replace(/[._-]/g, ' ');
       const capitalized = namePart.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
       userName = `${capitalized} (Administrador)`;
@@ -189,7 +193,7 @@ export function findUserByCredentials(emailOrKeyword: string): TeacherUser | nul
       name: userName,
       email: userEmail,
       role: 'COORDINADOR',
-      department: 'Coordinación General de Prácticas y Proyectos (Administrador)',
+      department: 'Coordinación General de Prácticas y Proyectos (Superadmin)',
       status: 'ACTIVO',
       assignedStudentIds: ['std-1', 'std-2', 'std-3', 'std-4', 'std-5', 'std-6', 'std-7', 'std-8', 'std-9', 'std-10', 'std-11', 'std-12']
     };

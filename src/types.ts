@@ -259,3 +259,129 @@ export interface SecuritySettings {
   lastSecurityAudit: string;
   ipWhitelistEnabled: boolean;
 }
+
+// ==========================================
+// MATRIZ DE EVALUACIÓN DE PROYECTO DE PRÁCTICA
+// Y CARACTERIZACIÓN SOCIODEMOGRÁFICA
+// ==========================================
+
+export interface SociodemographicData {
+  totalIntervenedPersons: number; // Número de personas a intervenir / atendidas
+  genderDistribution: {
+    men: number; // Hombre
+    women: number; // Mujer
+    nonBinary: number; // No binario
+    transgender: number; // Transgénero
+    other: number; // Otro
+  };
+  ageGroups: {
+    earlyChildhood_0_5: number; // Primera infancia (0 - 5 años)
+    childhood_6_11: number; // Infancia (6 - 11 años)
+    adolescence_12_17: number; // Adolescencia (12 - 17 años)
+    youth_18_28: number; // Juventud (18 - 28 años)
+    adulthood_29_59: number; // Adultez (29 - 59 años)
+    elderly_60_plus: number; // Vejez (60+ años)
+  };
+  educationLevels: {
+    none: number; // Sin escolaridad
+    primary: number; // Primaria
+    secondary: number; // Secundaria / Bachillerato
+    technical: number; // Técnico / Tecnólogo
+    university: number; // Universitario
+    postgraduate: number; // Posgrado
+  };
+  socioeconomicStrata: {
+    stratum1: number; // Estrato 1
+    stratum2: number; // Estrato 2
+    stratum3: number; // Estrato 3
+    stratum4: number; // Estrato 4
+    stratum5: number; // Estrato 5
+    stratum6: number; // Estrato 6
+  };
+  ethnicGroups: {
+    afrocolombian: number; // Afrocolombianos
+    indigenous: number; // Indígenas
+    raizal: number; // Raizales
+    palenquero: number; // Palenqueros
+    rrom: number; // Rrom o gitanos
+    none_mestizo: number; // Mestizos / Sin pertenencia étnica
+  };
+  populationGroups: {
+    pregnant: number; // Gestantes
+    lgbtiq: number; // LGBTIQ+
+    armedConflictVictims: number; // Víctimas del conflicto armado
+    peasant: number; // Campesinos
+    singleMotherHeads: number; // Mujeres cabeza de familia
+    migrants: number; // Población migrante
+  };
+  diversityDisability: {
+    physical: number; // Física
+    auditory: number; // Auditiva
+    visual: number; // Visual
+    deafBlind: number; // Sordoceguera
+    cognitive: number; // Cognitiva o intelectual
+    multiple: number; // Múltiple
+    none: number; // Sin condición de discapacidad
+  };
+  otherRelevantInfo: string; // Otros que se consideren relevantes en función del campo de aplicación
+}
+
+export type ActivityProgressStatus = 
+  | 'PLANEADA' 
+  | 'EN_EJECUCION' 
+  | 'COMPLETADA' 
+  | 'EN_RIESGO' 
+  | 'CANCELADA';
+
+export interface ProjectActivityRow {
+  id: string;
+  // 1. DISEÑO / PLANEACIÓN (Rojo)
+  objectiveNumber: number; // N° de objetivo (ej. 1, 2, 3)
+  specificObjective: string; // Objetivo específico
+  activityNumber: string; // N° de actividad (ej. "1.1", "1.2", "2.1")
+  activityName: string; // ACTIVIDAD
+  proposedActivitiesCount: number; // # ACTIVIDADES PROPUESTAS
+
+  // 2. EJECUCIÓN (Amarillo)
+  executedActivitiesCount: number; // # ACTIVIDADES DESARROLLADAS
+  executionPercent: number; // % DE EJECUCIÓN (Calculado: desarrolladas / propuestas * 100)
+  objectiveTotalProposed: number; // # TOTAL ACTIVIDADES PROPUESTAS (por objetivo)
+  objectiveTotalExecuted: number; // # TOTAL ACTIVIDADES DESARROLLADAS (por objetivo)
+  objectiveExecutionPercent: number; // % DE EJECUCIÓN DEL OBJETIVO (Calculado: total desarrolladas obj / total propuestas obj * 100)
+
+  // 3. MEDICIÓN / EVALUACIÓN (Verde)
+  qualitativeAnalysis: string; // ANÁLISIS CUALITATIVO / COMENTARIOS
+  evidences: string; // EVIDENCIAS (links a actas, drive, fotos, planillas)
+  progressStatus: ActivityProgressStatus; // AVANCE
+}
+
+export type ProjectMonitoringStatus = 
+  | 'PENDIENTE_REVISION'
+  | 'EN_OBSERVACION'
+  | 'APROBADO_CON_OBSERVACIONES'
+  | 'APROBADO_SATISFACTORIAMENTE';
+
+export interface TeacherProjectMonitoring {
+  monitoringDate?: string;
+  teacherId?: string;
+  teacherName?: string;
+  status: ProjectMonitoringStatus;
+  generalObservations: string;
+  pedagogicalRecommendations: string;
+  evaluatedAt?: string;
+}
+
+export interface PracticeProjectEvaluation {
+  id: string;
+  studentId: string;
+  semester: string; // ej: "2026-2"
+  projectTitle: string;
+  generalObjective: string;
+  sociodemographic: SociodemographicData;
+  activities: ProjectActivityRow[];
+  studentSubmissionStatus: 'BORRADOR' | 'ENVIADO_A_REVISION' | 'APROBADO';
+  lastUpdatedByStudent: string;
+  teacherMonitoring: TeacherProjectMonitoring;
+  coordinatorNotes?: string;
+}
+

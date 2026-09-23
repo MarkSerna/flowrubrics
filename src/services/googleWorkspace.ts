@@ -148,18 +148,20 @@ export async function requestGoogleLogin(
   // If no real Client ID is provided or in local demo mode, simulate successful connection
   if (!isValidGoogleClientId(clientId) || !window.google?.accounts?.oauth2) {
     console.info('[GoogleWorkspace] Operating in Mock/Demo Mode (No valid Client ID configured).');
-    const mockEmail = userPrompt.includes('@') ? userPrompt : 'marcoesernal@gmail.com';
+    const mockEmail = userPrompt.includes('@') ? userPrompt : 'pamela.santa88@gmail.com';
     const mockDomain = mockEmail.split('@')[1] || 'gmail.com';
-    let mockName = 'Dr. Marco Esteban Serna (Administrador)';
-    if (userPrompt && userPrompt !== 'marcoesernal@gmail.com' && userPrompt.includes('@')) {
+    let mockName = 'Dra. Pamela Santa (Coordinadora)';
+    if (mockEmail === 'marcoesernal@gmail.com') {
+      mockName = 'Dr. Marco Esteban Serna (Administrador)';
+    } else if (userPrompt && userPrompt !== 'pamela.santa88@gmail.com' && userPrompt.includes('@')) {
       const namePart = userPrompt.split('@')[0].replace(/[._-]/g, ' ');
-      mockName = namePart.charAt(0).toUpperCase() + namePart.slice(1) + ' (Administrador)';
+      mockName = namePart.charAt(0).toUpperCase() + namePart.slice(1) + ' (Administradora)';
     }
 
     const mockAccount: GoogleWorkspaceAccount = {
       name: mockName,
       email: mockEmail,
-      avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+      avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
       domain: mockDomain,
       hd: mockDomain
     };
@@ -187,12 +189,16 @@ export async function requestGoogleLogin(
         callback: async (resp: GoogleTokenResponse) => {
           if (resp.error || !resp.access_token) {
             console.warn('[GoogleWorkspace] Google OAuth returned error or popup closed:', resp.error);
-            const mockEmail = userPrompt.includes('@') ? userPrompt : 'marcoesernal@gmail.com';
+            const mockEmail = userPrompt.includes('@') ? userPrompt : 'pamela.santa88@gmail.com';
             const mockDomain = mockEmail.split('@')[1] || 'gmail.com';
+            let mockName = 'Dra. Pamela Santa (Coordinadora)';
+            if (mockEmail === 'marcoesernal@gmail.com') {
+              mockName = 'Dr. Marco Esteban Serna (Administrador)';
+            }
             const fallbackAccount: GoogleWorkspaceAccount = {
-              name: 'Dr. Marco Esteban Serna (Administrador)',
+              name: mockName,
               email: mockEmail,
-              avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+              avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
               domain: mockDomain,
               hd: mockDomain
             };
@@ -241,8 +247,9 @@ export async function requestGoogleLogin(
             console.error('[GoogleWorkspace] UserInfo fetch error:', fetchErr);
             // Fallback account info
             const fallbackAccount: GoogleWorkspaceAccount = {
-              name: 'Dr. Marco Esteban Serna (Administrador)',
-              email: userPrompt.includes('@') ? userPrompt : 'marcoesernal@gmail.com'
+              name: (userPrompt === 'marcoesernal@gmail.com') ? 'Dr. Marco Esteban Serna (Administrador)' : 'Dra. Pamela Santa (Coordinadora)',
+              email: userPrompt.includes('@') ? userPrompt : 'pamela.santa88@gmail.com',
+              avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80'
             };
             saveGoogleConfig({
               clientId,
@@ -257,8 +264,9 @@ export async function requestGoogleLogin(
         error_callback: (err: any) => {
           console.warn('[GoogleWorkspace] GIS error callback:', err);
           const fallbackAccount: GoogleWorkspaceAccount = {
-            name: 'Dr. Marco Esteban Serna (Administrador)',
-            email: userPrompt.includes('@') ? userPrompt : 'marcoesernal@gmail.com'
+            name: (userPrompt === 'marcoesernal@gmail.com') ? 'Dr. Marco Esteban Serna (Administrador)' : 'Dra. Pamela Santa (Coordinadora)',
+            email: userPrompt.includes('@') ? userPrompt : 'pamela.santa88@gmail.com',
+            avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80'
           };
           resolve({ account: fallbackAccount, accessToken: `mock_gtoken_${Date.now()}` });
         }

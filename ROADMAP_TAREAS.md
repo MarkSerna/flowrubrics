@@ -136,6 +136,27 @@
 - [x] ✅ **Menú Lateral (Sidebar) Colapsable (`Sidebar.tsx`):** Sustitución integral de las pestañas horizontales con scroll por un Sidebar vertical agrupado por categorías (*Evaluación*, *Supervisión*, *Instrumentos*, *Administración*), con botón de colapso a iconos, soporte móvil con backdrop drawer, badges de conteo en tiempo real y filtrado estricto por rol (RBAC).
 - [x] ✅ **Eliminación del Scroll Horizontal:** El lienzo de trabajo principal cuenta ahora con ancho completo (`flex-1 min-w-0`), eliminando la barra de desplazamiento horizontal y mejorando sustancialmente la legibilidad de tablas extensas como la sábana de calificaciones y rúbricas.
 
+### 1.16 Matriz de Evaluación de Proyecto de Prácticas, Caracterización Sociodemográfica y Monitoreo Consolidado Semestral (`PracticeProjectMatrixView.tsx`)
+- [x] ✅ **Matriz de Indicadores de Ejecución en 3 Fases Oficiales:** Implementación interactiva con cabecera cromática institucional amigoniana:
+  1. 🔴 *Diseño / Planeación* (N° Objetivo, Objetivo Específico, N° Actividad, Actividad Propuesta, # Actividades Propuestas).
+  2. 🟡 *Ejecución* (# Actividades Desarrolladas, % de Ejecución calculado en tiempo real, # Total Propuestas por Objetivo, # Total Desarrolladas por Objetivo, % de Ejecución del Objetivo calculado automáticamente).
+  3. 🟢 *Medición / Evaluación* (Análisis Cualitativo / Comentarios, Evidencias con enlaces directos a Google Drive / actas / fotos, y Estado de Avance: *Planeada, En Ejecución, Completada, En Riesgo, Cancelada*).
+- [x] ✅ **Caracterización Sociodemográfica de la Población Atendida (6 Dimensiones Amigonianas):**
+  - Número total de personas a intervenir / atendidas con sincronización reactiva.
+  - Distribución según género (Hombre, Mujer, No binario, Transgénero, Otro) con barras visuales de proporción.
+  - Grupos etarios (Primera infancia 0-5, Infancia 6-11, Adolescencia 12-17, Juventud 18-28, Adultez 29-59, Vejez 60+).
+  - Nivel educativo (Sin escolaridad, Primaria, Secundaria, Técnico, Universitario, Posgrado) y Estratos socioeconómicos (1 al 6).
+  - Grupos étnicos oficiales (Afrocolombianos, Indígenas, Raizales, Palenqueros, Rrom o gitanos, Mestizos).
+  - Grupos poblacionales prioritarios (Gestantes, LGBTIQ+, Víctimas del conflicto armado, Campesinos, Mujeres cabeza de familia, Migrantes).
+  - Personas en situación de diversidad funcional / discapacidad (Física, Auditiva, Visual, Sordoceguera, Cognitiva/intelectual, Múltiple).
+  - Observaciones y particularidades territoriales según el campo de aplicación.
+- [x] ✅ **Monitoreo Pedagógico Continuo para Docentes Evaluadores:** Tarjeta oficial de seguimiento con registro de concepto (*Aprobado Satisfactoriamente, Aprobado con Observaciones, En Observación, Pendiente de Revisión*), observaciones generales y recomendaciones formativas.
+- [x] ✅ **Consolidado Semestre a Semestre y Analítica de Impacto (Supervisión y Coordinación):** Tablero con métricas agregadas por semestre (total de población alcanzada por la facultad, tasa global de ejecución de proyectos, pirámide etaria, balance de género y vulnerabilidad) con filtrado dinámico por cohorte y tabla de seguimiento integral de proyectos.
+- [x] ✅ **Exportación Nativa a Excel (`.xlsx` estructurado):**
+  - `exportPracticeProjectToExcel`: Exporta el proyecto individual con hojas dedicadas para la Matriz de Indicadores, la Ficha Sociodemográfica y el Monitoreo Docente.
+  - `exportSemesterProjectsConsolidatedToExcel`: Genera el libro consolidado semestral con analítica poblacional agregada y matriz de todos los practicantes.
+- [x] ✅ **Integración en Roles y Navegación:** Pestaña `project_matrix` integrada en el Sidebar para Estudiante, Docente y Coordinador; enlace directo desde el Portal del Estudiante; persistencia reactiva en `storage.ts` y auditoría SOC2.
+
 ---
 
 ## ⏳ 2. Tareas en Curso y Próximos Pasos (Checklist Prioritario)
@@ -202,4 +223,7 @@
 | 2026-09-17 | AI Agent | Vinculación del **Google Client ID Oficial en `.env`** (`.env`, `googleWorkspace.ts`): configuración del identificador oficial de producción generado en Google Cloud Console (`157019634036-ion5m8v5pbirf3hs7cm71r0v5rjodnah.apps.googleusercontent.com`), integración dinámica con `getStoredGoogleConfig()` y preservación de autenticación segura como Superadmin. Verificado y compilado exitosamente. | ✅ Completado |
 | 2026-09-17 | AI Agent | Eliminación de Exposición de Red LAN IP (`package.json`, `vite.config.ts`): reconfiguración del servidor Vite fijando `host: 'localhost'` y removiendo `--host=0.0.0.0` para erradicar la generación de la dirección `192.168.1.6:3000`, previniendo discrepancias de origen (`origin_mismatch`) con Google OAuth y garantizando acceso exclusivo en `http://localhost:3000`. | ✅ Completado |
 | 2026-09-18 | AI Agent | Actualización integral y profesional del archivo `README.md`: reemplazo de plantilla genérica de Google AI Studio por documentación completa de **FlowRubrics** (visión general, características principales, roles RBAC, guía de instalación local paso a paso, arquitectura del repositorio y guías de integración con Google Workspace). | ✅ Completado |
+| 2026-09-23 | AI Agent | Implementación integral de la **Matriz de Evaluación de Proyecto de Prácticas, Caracterización Sociodemográfica y Monitoreo Consolidado Semestral** (`PracticeProjectMatrixView.tsx`): tabla de indicadores en 3 macro-fases cromáticas oficiales (🔴 Diseño/Planeación, 🟡 Ejecución con fórmulas matemáticas de porcentaje automáticas y 🟢 Medición/Evaluación con análisis cualitativo y evidencias), módulo de caracterización poblacional con las 6 dimensiones amigonianas (género, grupos etarios, educación, estratos, etnias, grupos prioritarios y diversidad funcional), tarjeta de monitoreo docente con conceptos oficiales, tablero consolidado semestral con métricas agregadas de impacto y exportación estructurada en dos modalidades a Excel nativo `.xlsx`. Verificado y certificado con compilación TypeScript limpia. | ✅ Completado |
+| 2026-09-23 | AI Agent | Configuración de **Dra. Pamela Santa** (`pamela.santa88@gmail.com`) como Superadministradora / Coordinadora General de Prácticas en `authService.ts`, `googleWorkspace.ts`, `LoginView.tsx` y `rubricData.ts`, manteniendo compatibilidad dual de acceso administrativo y asignación completa de la cohorte institucional. | ✅ Completado |
+
 

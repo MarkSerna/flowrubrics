@@ -14,7 +14,9 @@ import {
   PracticeAgency,
   FinalRubricProductWeight,
   FinalSemesterRubricConfig,
-  StudentFinalSemesterEvaluation
+  StudentFinalSemesterEvaluation,
+  PracticeProjectEvaluation,
+  ProjectActivityRow
 } from '../types';
 
 export interface PsychologyFieldInfo {
@@ -872,14 +874,14 @@ export const INITIAL_TEACHERS: TeacherUser[] = [
   },
   {
     id: 'tch-2',
-    name: 'Dr. Marco Esteban Serna (Coordinador)',
-    email: 'marcoesernal@gmail.com',
+    name: 'Dra. Pamela Santa (Coordinadora)',
+    email: 'pamela.santa88@gmail.com',
     role: 'COORDINADOR',
-    department: 'Coordinación General de Prácticas y Proyectos',
+    department: 'Coordinación General de Prácticas y Proyectos (Superadmin)',
     status: 'ACTIVO',
     mfaEnabled: true,
     lastLogin: 'En línea ahora',
-    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+    avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
     assignedStudentIds: ['std-1', 'std-2', 'std-3', 'std-4', 'std-5', 'std-6', 'std-7', 'std-8', 'std-9', 'std-10', 'std-11', 'std-12']
   },
   {
@@ -936,8 +938,8 @@ export const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
   {
     id: 'log-101',
     timestamp: '2026-09-14 18:40:12',
-    userEmail: 'marcoesernal@gmail.com',
-    userName: 'Dr. Marco Esteban Serna',
+    userEmail: 'pamela.santa88@gmail.com',
+    userName: 'Dra. Pamela Santa',
     action: 'INICIO_SESION_MFA_EXITOSO',
     category: 'ACCESO',
     details: 'Autenticación con Google Workspace y token TOTP verificado.',
@@ -969,8 +971,8 @@ export const INITIAL_AUDIT_LOGS: AuditLogEntry[] = [
   {
     id: 'log-104',
     timestamp: '2026-09-14 16:15:10',
-    userEmail: 'marcoesernal@gmail.com',
-    userName: 'Dr. Marco Esteban Serna',
+    userEmail: 'pamela.santa88@gmail.com',
+    userName: 'Dra. Pamela Santa',
     action: 'SINCRONIZACION_GOOGLE_DRIVE',
     category: 'EXPORTACION',
     details: 'Sincronización bidireccional automática realizada en carpeta "Evaluaciones Prácticas 2026-2". Cifrado AES-256 verificado.',
@@ -1565,3 +1567,481 @@ export const INITIAL_STUDENT_EMAILS: StudentEmailMessage[] = [
   }
 ];
 
+export const INITIAL_PRACTICE_PROJECTS: Record<string, PracticeProjectEvaluation> = {
+  'std-1': {
+    id: 'proj-std-1',
+    studentId: 'std-1',
+    semester: '2026-2',
+    projectTitle: 'Fortalecimiento de la Regulación Emocional y Adherencia al Tratamiento en Pacientes con Trastornos Afectivos',
+    generalObjective: 'Diseñar, implementar y evaluar un programa de intervención psicoeducativa para la regulación emocional y prevención de recaídas en pacientes hospitalizados y de consulta externa del Hospital San Vicente Fundación.',
+    sociodemographic: {
+      totalIntervenedPersons: 145,
+      genderDistribution: {
+        men: 52,
+        women: 86,
+        nonBinary: 5,
+        transgender: 2,
+        other: 0
+      },
+      ageGroups: {
+        earlyChildhood_0_5: 0,
+        childhood_6_11: 4,
+        adolescence_12_17: 28,
+        youth_18_28: 54,
+        adulthood_29_59: 47,
+        elderly_60_plus: 12
+      },
+      educationLevels: {
+        none: 2,
+        primary: 18,
+        secondary: 56,
+        technical: 34,
+        university: 29,
+        postgraduate: 6
+      },
+      socioeconomicStrata: {
+        stratum1: 38,
+        stratum2: 62,
+        stratum3: 31,
+        stratum4: 11,
+        stratum5: 3,
+        stratum6: 0
+      },
+      ethnicGroups: {
+        afrocolombian: 22,
+        indigenous: 6,
+        raizal: 1,
+        palenquero: 0,
+        rrom: 0,
+        none_mestizo: 116
+      },
+      populationGroups: {
+        pregnant: 4,
+        lgbtiq: 18,
+        armedConflictVictims: 15,
+        peasant: 9,
+        singleMotherHeads: 32,
+        migrants: 11
+      },
+      diversityDisability: {
+        physical: 8,
+        auditory: 3,
+        visual: 5,
+        deafBlind: 0,
+        cognitive: 7,
+        multiple: 2,
+        none: 120
+      },
+      otherRelevantInfo: 'Población remitida desde interconsulta médica y el servicio de urgencias psiquiátricas del hospital.'
+    },
+    activities: [
+      {
+        id: 'act-1-1',
+        objectiveNumber: 1,
+        specificObjective: 'Identificar los factores de riesgo afectivo y estilos de afrontamiento prevalentes en la población usuaria.',
+        activityNumber: '1.1',
+        activityName: 'Aplicación de baterías de tamizaje emocional (BDI-II y STAI) y entrevistas semiestructuradas de ingreso.',
+        proposedActivitiesCount: 150,
+        executedActivitiesCount: 145,
+        executionPercent: 96.7,
+        objectiveTotalProposed: 150,
+        objectiveTotalExecuted: 145,
+        objectiveExecutionPercent: 96.7,
+        qualitativeAnalysis: 'Se logró una excelente cobertura de tamizaje con adherencia voluntaria superior al 95%. Se detectó comorbilidad con somatización.',
+        evidences: 'https://drive.google.com/drive/folders/amigo-eval-psicometria-001',
+        progressStatus: 'COMPLETADA'
+      },
+      {
+        id: 'act-2-1',
+        objectiveNumber: 2,
+        specificObjective: 'Desarrollar talleres grupales psicoeducativos en estrategias de afrontamiento y mindfulness.',
+        activityNumber: '2.1',
+        activityName: 'Módulos de psicoeducación sobre regulación psicofisiológica del estrés y técnicas de respiración diafragmática.',
+        proposedActivitiesCount: 10,
+        executedActivitiesCount: 8,
+        executionPercent: 80.0,
+        objectiveTotalProposed: 18,
+        objectiveTotalExecuted: 14,
+        objectiveExecutionPercent: 77.8,
+        qualitativeAnalysis: 'Alta participación y reporte positivo de alivio de síntomas ansiosos por parte de los asistentes.',
+        evidences: 'https://drive.google.com/drive/folders/amigo-talleres-emocion-002',
+        progressStatus: 'EN_EJECUCION'
+      },
+      {
+        id: 'act-2-2',
+        objectiveNumber: 2,
+        specificObjective: 'Desarrollar talleres grupales psicoeducativos en estrategias de afrontamiento y mindfulness.',
+        activityNumber: '2.2',
+        activityName: 'Talleres de resolución asertiva de conflictos intrafamiliares y redes de apoyo vincular.',
+        proposedActivitiesCount: 8,
+        executedActivitiesCount: 6,
+        executionPercent: 75.0,
+        objectiveTotalProposed: 18,
+        objectiveTotalExecuted: 14,
+        objectiveExecutionPercent: 77.8,
+        qualitativeAnalysis: 'Se integraron cuidadores primarios; excelente receptividad en 6 de las 8 sesiones proyectadas.',
+        evidences: 'https://drive.google.com/drive/folders/amigo-talleres-familia-003',
+        progressStatus: 'EN_EJECUCION'
+      },
+      {
+        id: 'act-3-1',
+        objectiveNumber: 3,
+        specificObjective: 'Evaluar el impacto de la intervención en la disminución de la sintomatología depresiva y ansiosa.',
+        activityNumber: '3.1',
+        activityName: 'Post-test psicométrico comparativo y entrevistas de cierre de proceso con entrega de informe a la agencia.',
+        proposedActivitiesCount: 145,
+        executedActivitiesCount: 95,
+        executionPercent: 65.5,
+        objectiveTotalProposed: 145,
+        objectiveTotalExecuted: 95,
+        objectiveExecutionPercent: 65.5,
+        qualitativeAnalysis: 'Fase en desarrollo activo coincidiendo con las altas médicas del período.',
+        evidences: 'https://drive.google.com/drive/folders/amigo-postest-cierre-004',
+        progressStatus: 'EN_EJECUCION'
+      }
+    ],
+    studentSubmissionStatus: 'ENVIADO_A_REVISION',
+    lastUpdatedByStudent: '2026-09-20 16:30',
+    teacherMonitoring: {
+      monitoringDate: '2026-09-21',
+      teacherId: 'tch-1',
+      teacherName: 'Dra. Olga Lucila Guarín Becerra',
+      status: 'APROBADO_CON_OBSERVACIONES',
+      generalObservations: 'El proyecto demuestra un rigor metodológico intachable y una articulación precisa con las necesidades del Hospital San Vicente. La caracterización sociodemográfica está muy completa.',
+      pedagogicalRecommendations: 'Acelerar la aplicación de los post-test finales en consulta externa antes del cierre del calendario académico.'
+    }
+  },
+  'std-2': {
+    id: 'proj-std-2',
+    studentId: 'std-2',
+    semester: '2026-2',
+    projectTitle: 'Estrategias de Convivencia Escolar y Prevención del Acoso entre Pares (Bullying)',
+    generalObjective: 'Implementar un plan de acción tutorial y comunitario para el fortalecimiento de habilidades socioemocionales en los grados 7° a 9° del Colegio Distrital Simón Bolívar.',
+    sociodemographic: {
+      totalIntervenedPersons: 310,
+      genderDistribution: {
+        men: 145,
+        women: 158,
+        nonBinary: 7,
+        transgender: 0,
+        other: 0
+      },
+      ageGroups: {
+        earlyChildhood_0_5: 0,
+        childhood_6_11: 45,
+        adolescence_12_17: 265,
+        youth_18_28: 0,
+        adulthood_29_59: 0,
+        elderly_60_plus: 0
+      },
+      educationLevels: {
+        none: 0,
+        primary: 0,
+        secondary: 310,
+        technical: 0,
+        university: 0,
+        postgraduate: 0
+      },
+      socioeconomicStrata: {
+        stratum1: 85,
+        stratum2: 170,
+        stratum3: 50,
+        stratum4: 5,
+        stratum5: 0,
+        stratum6: 0
+      },
+      ethnicGroups: {
+        afrocolombian: 48,
+        indigenous: 12,
+        raizal: 0,
+        palenquero: 2,
+        rrom: 0,
+        none_mestizo: 248
+      },
+      populationGroups: {
+        pregnant: 2,
+        lgbtiq: 14,
+        armedConflictVictims: 38,
+        peasant: 15,
+        singleMotherHeads: 110,
+        migrants: 42
+      },
+      diversityDisability: {
+        physical: 4,
+        auditory: 2,
+        visual: 6,
+        deafBlind: 0,
+        cognitive: 9,
+        multiple: 1,
+        none: 288
+      },
+      otherRelevantInfo: 'Población estudiantil con presencia de familias en condición de desplazamiento y migración.'
+    },
+    activities: [
+      {
+        id: 'act-std2-1',
+        objectiveNumber: 1,
+        specificObjective: 'Caracterizar el clima de convivencia escolar y los focos de conflictividad en aulas.',
+        activityNumber: '1.1',
+        activityName: 'Diagnóstico sociométrico y encuestas de percepción de clima escolar a estudiantes y docentes.',
+        proposedActivitiesCount: 310,
+        executedActivitiesCount: 295,
+        executionPercent: 95.2,
+        objectiveTotalProposed: 310,
+        objectiveTotalExecuted: 295,
+        objectiveExecutionPercent: 95.2,
+        qualitativeAnalysis: 'Se identificó que el 68% de las situaciones conflictivas se originan en redes sociales y recreos.',
+        evidences: 'https://drive.google.com/drive/folders/amigo-diagnostico-colegio',
+        progressStatus: 'COMPLETADA'
+      },
+      {
+        id: 'act-std2-2',
+        objectiveNumber: 2,
+        specificObjective: 'Ejecutar talleres de asertividad, mediación escolar y empatía entre pares.',
+        activityNumber: '2.1',
+        activityName: 'Jornadas lúdico-pedagógicas de resolución pacífica de diferencias y formación de líderes mediadores.',
+        proposedActivitiesCount: 12,
+        executedActivitiesCount: 10,
+        executionPercent: 83.3,
+        objectiveTotalProposed: 12,
+        objectiveTotalExecuted: 10,
+        objectiveExecutionPercent: 83.3,
+        qualitativeAnalysis: 'Se conformó la primera mesa de mediadores estudiantiles con 24 voceros capacitados.',
+        evidences: 'https://drive.google.com/drive/folders/amigo-talleres-convivencia',
+        progressStatus: 'EN_EJECUCION'
+      }
+    ],
+    studentSubmissionStatus: 'APROBADO',
+    lastUpdatedByStudent: '2026-09-18 10:15',
+    teacherMonitoring: {
+      monitoringDate: '2026-09-19',
+      teacherId: 'tch-1',
+      teacherName: 'Dra. Olga Lucila Guarín Becerra',
+      status: 'APROBADO_SATISFACTORIAMENTE',
+      generalObservations: 'Excelente avance pedagógico y liderazgo en el plantel educativo.',
+      pedagogicalRecommendations: 'Fortalecer el registro fotográfico y las actas de conformación del comité de mediación.'
+    }
+  },
+  'std-3': {
+    id: 'proj-std-3',
+    studentId: 'std-3',
+    semester: '2026-2',
+    projectTitle: 'Construcción de Redes Comunitarias y Resiliencia en Madres Gestantes y Lactantes',
+    generalObjective: 'Fortalecer las redes de apoyo psicosocial y las pautas de crianza positiva en mujeres de la Comuna 13.',
+    sociodemographic: {
+      totalIntervenedPersons: 85,
+      genderDistribution: {
+        men: 0,
+        women: 85,
+        nonBinary: 0,
+        transgender: 0,
+        other: 0
+      },
+      ageGroups: {
+        earlyChildhood_0_5: 0,
+        childhood_6_11: 0,
+        adolescence_12_17: 18,
+        youth_18_28: 48,
+        adulthood_29_59: 19,
+        elderly_60_plus: 0
+      },
+      educationLevels: {
+        none: 5,
+        primary: 32,
+        secondary: 40,
+        technical: 8,
+        university: 0,
+        postgraduate: 0
+      },
+      socioeconomicStrata: {
+        stratum1: 65,
+        stratum2: 20,
+        stratum3: 0,
+        stratum4: 0,
+        stratum5: 0,
+        stratum6: 0
+      },
+      ethnicGroups: {
+        afrocolombian: 35,
+        indigenous: 4,
+        raizal: 0,
+        palenquero: 0,
+        rrom: 0,
+        none_mestizo: 46
+      },
+      populationGroups: {
+        pregnant: 42,
+        lgbtiq: 2,
+        armedConflictVictims: 28,
+        peasant: 6,
+        singleMotherHeads: 58,
+        migrants: 16
+      },
+      diversityDisability: {
+        physical: 2,
+        auditory: 1,
+        visual: 1,
+        deafBlind: 0,
+        cognitive: 3,
+        multiple: 0,
+        none: 78
+      },
+      otherRelevantInfo: 'Comunidad barrial con articulación a comedores comunitarios y líderes comunales JAC.'
+    },
+    activities: [
+      {
+        id: 'act-std3-1',
+        objectiveNumber: 1,
+        specificObjective: 'Mapear recursos psicosociales y factores protectores en el territorio.',
+        activityNumber: '1.1',
+        activityName: 'Cartografía social participativa y grupos focales comunitarios.',
+        proposedActivitiesCount: 4,
+        executedActivitiesCount: 4,
+        executionPercent: 100.0,
+        objectiveTotalProposed: 4,
+        objectiveTotalExecuted: 4,
+        objectiveExecutionPercent: 100.0,
+        qualitativeAnalysis: 'Se identificaron 3 lideresas comunitarias clave y espacios seguros para las sesiones.',
+        evidences: 'https://drive.google.com/drive/folders/amigo-cartografia-social',
+        progressStatus: 'COMPLETADA'
+      },
+      {
+        id: 'act-std3-2',
+        objectiveNumber: 2,
+        specificObjective: 'Implementar círculos de palabra y talleres de estimulación temprana y apego seguro.',
+        activityNumber: '2.1',
+        activityName: 'Sesiones semanales de estimulación multisensorial y pautas de crianza no violenta.',
+        proposedActivitiesCount: 8,
+        executedActivitiesCount: 6,
+        executionPercent: 75.0,
+        objectiveTotalProposed: 8,
+        objectiveTotalExecuted: 6,
+        objectiveExecutionPercent: 75.0,
+        qualitativeAnalysis: 'Gran cohesión comunitaria; las madres destacan la desmitificación del castigo físico.',
+        evidences: 'https://drive.google.com/drive/folders/amigo-circulos-madres',
+        progressStatus: 'EN_EJECUCION'
+      }
+    ],
+    studentSubmissionStatus: 'ENVIADO_A_REVISION',
+    lastUpdatedByStudent: '2026-09-19 14:00',
+    teacherMonitoring: {
+      monitoringDate: '2026-09-20',
+      teacherId: 'tch-1',
+      teacherName: 'Dra. Olga Lucila Guarín Becerra',
+      status: 'APROBADO_SATISFACTORIAMENTE',
+      generalObservations: 'Trabajo comunitario con un enfoque amigoniano ejemplar de alto impacto social.',
+      pedagogicalRecommendations: 'Continuar sistematizando los testimonios de vida de las beneficiarias.'
+    }
+  },
+  'std-4': {
+    id: 'proj-std-4',
+    studentId: 'std-4',
+    semester: '2026-2',
+    projectTitle: 'Diagnóstico e Intervención del Clima Laboral y Factores Psicosociales en Planta de Producción',
+    generalObjective: 'Medir el impacto de la carga laboral y diseñar un plan de bienestar para operarios de planta de Alpina Productos Alimenticios.',
+    sociodemographic: {
+      totalIntervenedPersons: 180,
+      genderDistribution: {
+        men: 125,
+        women: 55,
+        nonBinary: 0,
+        transgender: 0,
+        other: 0
+      },
+      ageGroups: {
+        earlyChildhood_0_5: 0,
+        childhood_6_11: 0,
+        adolescence_12_17: 0,
+        youth_18_28: 62,
+        adulthood_29_59: 112,
+        elderly_60_plus: 6
+      },
+      educationLevels: {
+        none: 0,
+        primary: 15,
+        secondary: 85,
+        technical: 68,
+        university: 12,
+        postgraduate: 0
+      },
+      socioeconomicStrata: {
+        stratum1: 25,
+        stratum2: 110,
+        stratum3: 45,
+        stratum4: 0,
+        stratum5: 0,
+        stratum6: 0
+      },
+      ethnicGroups: {
+        afrocolombian: 24,
+        indigenous: 5,
+        raizal: 0,
+        palenquero: 0,
+        rrom: 0,
+        none_mestizo: 151
+      },
+      populationGroups: {
+        pregnant: 3,
+        lgbtiq: 6,
+        armedConflictVictims: 14,
+        peasant: 32,
+        singleMotherHeads: 22,
+        migrants: 8
+      },
+      diversityDisability: {
+        physical: 3,
+        auditory: 5,
+        visual: 8,
+        deafBlind: 0,
+        cognitive: 0,
+        multiple: 0,
+        none: 164
+      },
+      otherRelevantInfo: 'Turnos rotativos (mañana, tarde y noche); alta exigencia en líneas de ensamble.'
+    },
+    activities: [
+      {
+        id: 'act-std4-1',
+        objectiveNumber: 1,
+        specificObjective: 'Evaluar la batería de riesgo psicosocial oficial del Ministerio del Trabajo.',
+        activityNumber: '1.1',
+        activityName: 'Aplicación digital y presencial de los cuestionarios intralaboral y extralaboral.',
+        proposedActivitiesCount: 180,
+        executedActivitiesCount: 172,
+        executionPercent: 95.6,
+        objectiveTotalProposed: 180,
+        objectiveTotalExecuted: 172,
+        objectiveExecutionPercent: 95.6,
+        qualitativeAnalysis: 'Se alcanzó una tasa de respuesta del 95.6% con apoyo de la gerencia de talento humano.',
+        evidences: 'https://drive.google.com/drive/folders/amigo-bateria-riesgo-psicosocial',
+        progressStatus: 'COMPLETADA'
+      },
+      {
+        id: 'act-std4-2',
+        objectiveNumber: 2,
+        specificObjective: 'Diseñar pausas activas cognitivas y jornadas de desconexión laboral.',
+        activityNumber: '2.1',
+        activityName: 'Capacitación a supervisores de línea en liderazgo humanizado y prevención del burnout.',
+        proposedActivitiesCount: 6,
+        executedActivitiesCount: 5,
+        executionPercent: 83.3,
+        objectiveTotalProposed: 6,
+        objectiveTotalExecuted: 5,
+        objectiveExecutionPercent: 83.3,
+        qualitativeAnalysis: 'Buena acogida por parte de los mandos medios; reducción del ausentismo en un 12%.',
+        evidences: 'https://drive.google.com/drive/folders/amigo-pausas-activas',
+        progressStatus: 'EN_EJECUCION'
+      }
+    ],
+    studentSubmissionStatus: 'ENVIADO_A_REVISION',
+    lastUpdatedByStudent: '2026-09-17 17:45',
+    teacherMonitoring: {
+      monitoringDate: '2026-09-18',
+      teacherId: 'tch-1',
+      teacherName: 'Dra. Olga Lucila Guarín Becerra',
+      status: 'APROBADO_SATISFACTORIAMENTE',
+      generalObservations: 'Buen rigor metodológico en la aplicación de la batería normativa y propuesta de valor tangible para la empresa.',
+      pedagogicalRecommendations: 'Monitorear la efectividad en el turno de la noche.'
+    }
+  }
+};

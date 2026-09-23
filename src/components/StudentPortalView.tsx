@@ -17,7 +17,8 @@ import {
   Check,
   Send,
   Layers,
-  GraduationCap
+  GraduationCap,
+  Target
 } from 'lucide-react';
 import { 
   RubricCriterion, 
@@ -43,6 +44,7 @@ interface StudentPortalViewProps {
   practiceRubrics?: PracticeRubric[];
   activeRubricId?: string;
   onSelectRubricId?: (id: string) => void;
+  onNavigateToProjectMatrix?: () => void;
 }
 
 export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
@@ -55,7 +57,8 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
   studentEmails = [],
   practiceRubrics = [],
   activeRubricId,
-  onSelectRubricId
+  onSelectRubricId,
+  onNavigateToProjectMatrix
 }) => {
   // Allow switching student for demonstration or if user wants to see any student's portal
   const [selectedId, setSelectedId] = useState<string>(
@@ -187,6 +190,16 @@ export const StudentPortalView: React.FC<StudentPortalViewProps> = ({
             <FileText className="w-4 h-4" />
             <span>Boletín y Matriz de Criterios</span>
           </button>
+
+          {onNavigateToProjectMatrix && (
+            <button
+              onClick={onNavigateToProjectMatrix}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500 to-[#f39200] text-white hover:brightness-105 transition-all cursor-pointer shadow-xs"
+            >
+              <Target className="w-4 h-4" />
+              <span>Matriz de Proyecto y Sociodemografía →</span>
+            </button>
+          )}
         </div>
 
         <div className="text-xs text-[#848585] font-medium">

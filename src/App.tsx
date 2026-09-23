@@ -28,6 +28,7 @@ import { ShieldAlert, CheckCircle2, Clock } from 'lucide-react';
 import { CoordinatorAccessBanner } from './components/CoordinatorAccessBanner';
 import { SemesterManagerModal } from './components/SemesterManagerModal';
 import { FinalSemesterRubricView } from './components/FinalSemesterRubricView';
+import { PracticeProjectMatrixView } from './components/PracticeProjectMatrixView';
 import { BackupRestoreModal } from './components/BackupRestoreModal';
 import { 
   loadStoredAppState, 
@@ -59,7 +60,8 @@ import {
   AcademicSemester,
   PracticeAgency,
   PsychologyField,
-  FinalSemesterRubricConfig
+  FinalSemesterRubricConfig,
+  PracticeProjectEvaluation
 } from './types';
 
 import { 
@@ -73,7 +75,8 @@ import {
   INITIAL_PRACTICE_RUBRICS,
   INITIAL_STUDENT_EMAILS,
   INITIAL_AGENCIES,
-  INITIAL_FINAL_RUBRIC_CONFIG
+  INITIAL_FINAL_RUBRIC_CONFIG,
+  INITIAL_PRACTICE_PROJECTS
 } from './data/rubricData';
 
 import { calculateStudentResult, getScaleLevelById } from './utils/gradeCalculations';
@@ -155,9 +158,19 @@ export default function App() {
   const [finalRubricConfig, setFinalRubricConfig] = useState<FinalSemesterRubricConfig>(
     savedData?.finalRubricConfig || INITIAL_FINAL_RUBRIC_CONFIG
   );
+  const [practiceProjects, setPracticeProjects] = useState<Record<string, PracticeProjectEvaluation>>(() => {
+    return savedData?.practiceProjects || INITIAL_PRACTICE_PROJECTS;
+  });
   const [studentEmails, setStudentEmails] = useState<StudentEmailMessage[]>(
     savedData?.studentEmails || INITIAL_STUDENT_EMAILS
   );
+
+  const handleUpdatePracticeProject = (studentId: string, updated: PracticeProjectEvaluation) => {
+    setPracticeProjects((prev) => ({
+      ...prev,
+      [studentId]: updated
+    }));
+  };
   
   // Security & Compliance state
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>(savedData?.auditLogs || INITIAL_AUDIT_LOGS);
@@ -202,6 +215,7 @@ export default function App() {
       agencies,
       grades,
       finalRubricConfig,
+      practiceProjects,
       teachers,
       currentTeacher,
       studentEmails,
@@ -220,6 +234,7 @@ export default function App() {
     agencies,
     grades,
     finalRubricConfig,
+    practiceProjects,
     teachers,
     currentTeacher,
     studentEmails,
@@ -822,6 +837,7 @@ export default function App() {
     if (restored.agencies) setAgencies(restored.agencies);
     if (restored.grades) setGrades(restored.grades);
     if (restored.finalRubricConfig) setFinalRubricConfig(restored.finalRubricConfig);
+    if (restored.practiceProjects) setPracticeProjects(restored.practiceProjects);
     if (restored.teachers) setTeachers(restored.teachers);
     if (restored.currentTeacher) setCurrentTeacher(restored.currentTeacher);
     if (restored.studentEmails) setStudentEmails(restored.studentEmails);
@@ -1086,7 +1102,7 @@ export default function App() {
   // Role-based Tab Protection Guard
   useEffect(() => {
     if (currentTeacher.role === 'ESTUDIANTE') {
-      if (activeTab !== 'student_portal' && activeTab !== 'final_rubric' && activeTab !== 'rubric_editor') {
+      if (activeTab !== 'student_portal' && activeTab !== 'project_matrix' && activeTab !== 'final_rubric' && activeTab !== 'rubric_editor') {
         setActiveTab('student_portal');
       }
     } else if (currentTeacher.role !== 'COORDINADOR') {
@@ -1187,17 +1203,31 @@ export default function App() {
             {activeTab === 'student_portal' && (
               <StudentPortalView
                 students={students}
-            criteria={criteria}
-            grades={grades}
-            activeStudentId={currentTeacher.assignedStudentId}
-            evaluatorName={currentTeacher.name}
-            onAddAuditLog={addAuditLog}
-            studentEmails={studentEmails}
-            practiceRubrics={practiceRubrics}
-            activeRubricId={activeRubricId}
-            onSelectRubricId={handleSelectRubricId}
-          />
-        )}
+                criteria={criteria}
+                grades={grades}
+                activeStudentId={currentTeacher.assignedStudentId}
+                evaluatorName={currentTeacher.name}
+                onAddAuditLog={addAuditLog}
+                studentEmails={studentEmails}
+                practiceRubrics={practiceRubrics}
+                activeRubricId={activeRubricId}
+                onSelectRubricId={handleSelectRubricId}
+                onNavigateToProjectMatrix={() => setActiveTab('project_matrix')}
+              />
+            )}
+
+            {/* Practice Project Evaluation Matrix & Sociodemographic View */}
+            {activeTab === 'project_matrix' && (
+              <PracticeProjectMatrixView
+                students={students}
+                currentTeacher={currentTeacher}
+                activeSemester={activeSemester}
+                semesters={semesters}
+                projects={practiceProjects}
+                onUpdateProject={handleUpdatePracticeProject}
+                onAddAuditLog={addAuditLog}
+              />
+            )}
 
         {/* Coordinator Hub View */}
         {activeTab === 'coordinator_hub' && (

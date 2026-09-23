@@ -1,5 +1,5 @@
 import * as XLSX from 'xlsx';
-import { RubricCriterion, ScaleLevelId, Student, StudentGrade, PracticeRubric, FinalSemesterRubricConfig, TeacherUser, PracticeAgency } from '../types';
+import { RubricCriterion, ScaleLevelId, Student, StudentGrade, PracticeRubric, FinalSemesterRubricConfig, TeacherUser, PracticeAgency, PracticeProjectEvaluation } from '../types';
 import { calculateStudentResult, computeGroupStats, getScaleLevelById, calculateFinalSemesterResult, computeFinalSemesterGroupStats } from './gradeCalculations';
 
 export interface ExcelExportOptions {
@@ -584,5 +584,449 @@ export function exportTracking360ToExcel(
   XLSX.utils.book_append_sheet(wb, wsSummary, 'Resumen de Cobertura');
 
   const fileName = `Trazabilidad_360_Practicas_${academicTerm}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  XLSX.writeFile(wb, fileName);
+}
+
+/**
+ * Exporta la matriz individual de actividades del proyecto de práctica y su caracterización sociodemográfica a Excel.
+ */
+export function exportPracticeProjectToExcel(
+  project: PracticeProjectEvaluation,
+  student: Student,
+  evaluatorName: string = 'Coordinación de Prácticas'
+): void {
+  const wb = XLSX.utils.book_new();
+
+  // HOJA 1: MATRIZ DE ACTIVIDADES E INDICADORES (Imagen 2)
+  const activityHeaders: string[] = [
+    'N° Objetivo',
+    'Objetivo Específico',
+    'N° Actividad',
+    'Actividad Propuesta',
+    '# Actividades Propuestas',
+    '# Actividades Desarrolladas',
+    '% de Ejecución',
+    '# Total Propuestas (Obj)',
+    '# Total Desarrolladas (Obj)',
+    '% Ejecución del Objetivo',
+    'Análisis Cualitativo / Comentarios',
+    'Evidencias (Soportes/Drive)',
+    'Estado de Avance'
+  ];
+
+  const activityRows: (string | number)[][] = [
+    ['MATRIZ DE EVALUACIÓN DE ACTIVIDADES DE PROYECTO DE PRÁCTICAS'],
+    ['Estudiante:', `${student.name} (${student.code})`],
+    ['Agencia de Práctica:', student.agency],
+    ['Ámbito:', student.psychologyField || 'Clínica'],
+    ['Proyecto:', project.projectTitle || 'Sin título registrado'],
+    ['Objetivo General:', project.generalObjective || 'Sin objetivo general registrado'],
+    ['Período:', project.semester || student.semester || '2026-2'],
+    [],
+    activityHeaders
+  ];
+
+  (project.activities || []).forEach((act) => {
+    activityRows.push([
+      act.objectiveNumber || 1,
+      act.specificObjective || '',
+      act.activityNumber || '',
+      act.activityName || '',
+      act.proposedActivitiesCount || 0,
+      act.executedActivitiesCount || 0,
+      `${(act.executionPercent || 0).toFixed(1)}%`,
+      act.objectiveTotalProposed || 0,
+      act.objectiveTotalExecuted || 0,
+      `${(act.objectiveExecutionPercent || 0).toFixed(1)}%`,
+      act.qualitativeAnalysis || '',
+      act.evidences || '',
+      act.progressStatus || 'PLANEADA'
+    ]);
+  });
+
+  const wsActivities = XLSX.utils.aoa_to_sheet(activityRows);
+  wsActivities['!cols'] = [
+    { wch: 12 }, // N° Obj
+    { wch: 38 }, // Obj específico
+    { wch: 14 }, // N° Act
+    { wch: 40 }, // Actividad
+    { wch: 22 }, // # Propuestas
+    { wch: 24 }, // # Desarrolladas
+    { wch: 16 }, // % Ejecución
+    { wch: 22 }, // Total Prop Obj
+    { wch: 24 }, // Total Des Obj
+    { wch: 22 }, // % Ejec Obj
+    { wch: 45 }, // Análisis
+    { wch: 40 }, // Evidencias
+    { wch: 18 }  // Avance
+  ];
+  XLSX.utils.book_append_sheet(wb, wsActivities, 'Matriz de Indicadores');
+
+  // HOJA 2: CARACTERIZACIÓN SOCIODEMOGRÁFICA (Imagen 1)
+  const socio = project.sociodemographic || {
+    totalIntervenedPersons: 0,
+    genderDistribution: { men: 0, women: 0, nonBinary: 0, transgender: 0, other: 0 },
+    ageGroups: { earlyChildhood_0_5: 0, childhood_6_11: 0, adolescence_12_17: 0, youth_18_28: 0, adulthood_29_59: 0, elderly_60_plus: 0 },
+    educationLevels: { none: 0, primary: 0, secondary: 0, technical: 0, university: 0, postgraduate: 0 },
+    socioeconomicStrata: { stratum1: 0, stratum2: 0, stratum3: 0, stratum4: 0, stratum5: 0, stratum6: 0 },
+    ethnicGroups: { afrocolombian: 0, indigenous: 0, raizal: 0, palenquero: 0, rrom: 0, none_mestizo: 0 },
+    populationGroups: { pregnant: 0, lgbtiq: 0, armedConflictVictims: 0, peasant: 0, singleMotherHeads: 0, migrants: 0 },
+    diversityDisability: { physical: 0, auditory: 0, visual: 0, deafBlind: 0, cognitive: 0, multiple: 0, none: 0 },
+    otherRelevantInfo: ''
+  };
+
+  const socioRows: (string | number)[][] = [
+    ['CARACTERIZACIÓN SOCIODEMOGRÁFICA DE LA POBLACIÓN ATENDIDA'],
+    ['Estudiante:', student.name],
+    ['Código:', student.code],
+    ['Agencia:', student.agency],
+    ['Ámbito:', student.psychologyField || 'Clínica'],
+    ['TOTAL DE PERSONAS A INTERVENIR / ATENDIDAS:', socio.totalIntervenedPersons || 0],
+    [],
+    ['VARIABLE / CATEGORÍA', 'CANTIDAD'],
+    ['--- DISTRIBUCIÓN SEGÚN GÉNERO ---', ''],
+    ['Hombres', socio.genderDistribution?.men || 0],
+    ['Mujeres', socio.genderDistribution?.women || 0],
+    ['No binario', socio.genderDistribution?.nonBinary || 0],
+    ['Transgénero', socio.genderDistribution?.transgender || 0],
+    ['Otro', socio.genderDistribution?.other || 0],
+    [],
+    ['--- GRUPOS ETARIOS (EDAD) ---', ''],
+    ['Primera infancia (0 a 5 años)', socio.ageGroups?.earlyChildhood_0_5 || 0],
+    ['Infancia (6 a 11 años)', socio.ageGroups?.childhood_6_11 || 0],
+    ['Adolescencia (12 a 17 años)', socio.ageGroups?.adolescence_12_17 || 0],
+    ['Juventud (18 a 28 años)', socio.ageGroups?.youth_18_28 || 0],
+    ['Adultez (29 a 59 años)', socio.ageGroups?.adulthood_29_59 || 0],
+    ['Vejez (60 años o más)', socio.ageGroups?.elderly_60_plus || 0],
+    [],
+    ['--- NIVEL EDUCATIVO ---', ''],
+    ['Sin escolaridad', socio.educationLevels?.none || 0],
+    ['Primaria', socio.educationLevels?.primary || 0],
+    ['Secundaria / Bachillerato', socio.educationLevels?.secondary || 0],
+    ['Técnico / Tecnólogo', socio.educationLevels?.technical || 0],
+    ['Universitario', socio.educationLevels?.university || 0],
+    ['Posgrado', socio.educationLevels?.postgraduate || 0],
+    [],
+    ['--- ESTRATO SOCIOECONÓMICO ---', ''],
+    ['Estrato 1 (Bajo - Bajo)', socio.socioeconomicStrata?.stratum1 || 0],
+    ['Estrato 2 (Bajo)', socio.socioeconomicStrata?.stratum2 || 0],
+    ['Estrato 3 (Medio - Bajo)', socio.socioeconomicStrata?.stratum3 || 0],
+    ['Estrato 4 (Medio)', socio.socioeconomicStrata?.stratum4 || 0],
+    ['Estrato 5 (Medio - Alto)', socio.socioeconomicStrata?.stratum5 || 0],
+    ['Estrato 6 (Alto)', socio.socioeconomicStrata?.stratum6 || 0],
+    [],
+    ['--- GRUPOS ÉTNICOS ---', ''],
+    ['Afrocolombianos / Negros / Mulatos', socio.ethnicGroups?.afrocolombian || 0],
+    ['Indígenas', socio.ethnicGroups?.indigenous || 0],
+    ['Raizales del Archipiélago', socio.ethnicGroups?.raizal || 0],
+    ['Palenqueros de San Basilio', socio.ethnicGroups?.palenquero || 0],
+    ['Rrom o gitanos', socio.ethnicGroups?.rrom || 0],
+    ['Mestizos / Sin pertenencia étnica', socio.ethnicGroups?.none_mestizo || 0],
+    [],
+    ['--- GRUPOS POBLACIONALES PRIORITARIOS ---', ''],
+    ['Mujeres gestantes', socio.populationGroups?.pregnant || 0],
+    ['Población LGBTIQ+', socio.populationGroups?.lgbtiq || 0],
+    ['Víctimas del conflicto armado', socio.populationGroups?.armedConflictVictims || 0],
+    ['Población campesina', socio.populationGroups?.peasant || 0],
+    ['Mujeres cabeza de familia', socio.populationGroups?.singleMotherHeads || 0],
+    ['Población migrante', socio.populationGroups?.migrants || 0],
+    [],
+    ['--- DIVERSIDAD FUNCIONAL / DISCAPACIDAD ---', ''],
+    ['Física / Movilidad', socio.diversityDisability?.physical || 0],
+    ['Auditiva', socio.diversityDisability?.auditory || 0],
+    ['Visual', socio.diversityDisability?.visual || 0],
+    ['Sordoceguera', socio.diversityDisability?.deafBlind || 0],
+    ['Cognitiva o intelectual', socio.diversityDisability?.cognitive || 0],
+    ['Múltiple', socio.diversityDisability?.multiple || 0],
+    ['Sin condición de discapacidad', socio.diversityDisability?.none || 0],
+    [],
+    ['NOTAS / OBSERVACIONES DE CONTEXTO:', socio.otherRelevantInfo || 'Ninguna']
+  ];
+
+  const wsSocio = XLSX.utils.aoa_to_sheet(socioRows);
+  wsSocio['!cols'] = [{ wch: 42 }, { wch: 18 }];
+  XLSX.utils.book_append_sheet(wb, wsSocio, 'Ficha Sociodemográfica');
+
+  // HOJA 3: MONITOREO DOCENTE
+  const mon = project.teacherMonitoring || {
+    status: 'PENDIENTE_REVISION',
+    generalObservations: '',
+    pedagogicalRecommendations: ''
+  };
+
+  const monRows: (string | number)[][] = [
+    ['MONITOREO PEDAGÓGICO DEL DOCENTE SUPERVISOR'],
+    ['Estudiante:', student.name],
+    ['Docente Evaluador:', mon.teacherName || student.supervisor],
+    ['Fecha de Monitoreo:', mon.monitoringDate || 'Sin fecha'],
+    ['Estado del Monitoreo:', mon.status],
+    [],
+    ['--- OBSERVACIONES GENERALES ---'],
+    [mon.generalObservations || 'Sin observaciones registradas'],
+    [],
+    ['--- RECOMENDACIONES PEDAGÓGICAS ---'],
+    [mon.pedagogicalRecommendations || 'Sin recomendaciones registradas']
+  ];
+
+  const wsMon = XLSX.utils.aoa_to_sheet(monRows);
+  wsMon['!cols'] = [{ wch: 60 }];
+  XLSX.utils.book_append_sheet(wb, wsMon, 'Monitoreo Docente');
+
+  const safeName = student.name.replace(/\s+/g, '_').substring(0, 20);
+  const fileName = `Matriz_Proyecto_${student.code}_${safeName}_${new Date().toISOString().slice(0, 10)}.xlsx`;
+  XLSX.writeFile(wb, fileName);
+}
+
+/**
+ * Exporta el consolidado semestral de proyectos de práctica y analítica sociodemográfica a Excel.
+ */
+export function exportSemesterProjectsConsolidatedToExcel(
+  projects: PracticeProjectEvaluation[],
+  students: Student[],
+  semester: string,
+  evaluatorName: string = 'Coordinación de Prácticas'
+): void {
+  const wb = XLSX.utils.book_new();
+
+  // 1. HOJA 1: RESUMEN Y CONSOLIDADO DE PROYECTOS
+  const projectHeaders: string[] = [
+    'Código',
+    'Practicante',
+    'Agencia de Práctica',
+    'Ámbito',
+    'Docente Supervisor',
+    'Título del Proyecto de Práctica',
+    'Personas Atendidas',
+    '# Act. Propuestas',
+    '# Act. Ejecutadas',
+    '% Ejecución Global',
+    'Estado Estudiante',
+    'Concepto de Monitoreo Docente',
+    'Fecha de Monitoreo'
+  ];
+
+  const projectRows: (string | number)[][] = [
+    ['CONSOLIDADO GENERAL DE PROYECTOS DE PRÁCTICA • FACULTAD DE PSICOLOGÍA'],
+    ['Período Académico:', semester],
+    ['Generado por:', evaluatorName],
+    ['Fecha de Emisión:', new Date().toLocaleString('es-CO')],
+    ['Total Proyectos Registrados:', projects.length],
+    [],
+    projectHeaders
+  ];
+
+  let grandTotalPersons = 0;
+  let grandTotalProposed = 0;
+  let grandTotalExecuted = 0;
+
+  projects.forEach((proj) => {
+    const student = students.find((s) => s.id === proj.studentId) || {
+      name: 'Estudiante',
+      code: 'N/A',
+      agency: 'Agencia',
+      psychologyField: 'Clínica',
+      supervisor: 'Docente'
+    } as any;
+
+    const totalPersons = proj.sociodemographic?.totalIntervenedPersons || 0;
+    const proposed = (proj.activities || []).reduce((acc, a) => acc + (a.proposedActivitiesCount || 0), 0);
+    const executed = (proj.activities || []).reduce((acc, a) => acc + (a.executedActivitiesCount || 0), 0);
+    const percent = proposed > 0 ? (executed / proposed) * 100 : 0;
+
+    grandTotalPersons += totalPersons;
+    grandTotalProposed += proposed;
+    grandTotalExecuted += executed;
+
+    projectRows.push([
+      student.code || '',
+      student.name || '',
+      student.agency || '',
+      student.psychologyField || 'Clínica',
+      proj.teacherMonitoring?.teacherName || student.supervisor || '',
+      proj.projectTitle || 'Sin título',
+      totalPersons,
+      proposed,
+      executed,
+      `${percent.toFixed(1)}%`,
+      proj.studentSubmissionStatus || 'BORRADOR',
+      proj.teacherMonitoring?.status || 'PENDIENTE_REVISION',
+      proj.teacherMonitoring?.monitoringDate || 'Sin registro'
+    ]);
+  });
+
+  const wsProjects = XLSX.utils.aoa_to_sheet(projectRows);
+  wsProjects['!cols'] = [
+    { wch: 14 }, // Código
+    { wch: 32 }, // Practicante
+    { wch: 36 }, // Agencia
+    { wch: 20 }, // Ámbito
+    { wch: 30 }, // Docente
+    { wch: 42 }, // Título
+    { wch: 18 }, // Personas atendidas
+    { wch: 18 }, // # Propuestas
+    { wch: 18 }, // # Ejecutadas
+    { wch: 18 }, // % Ejecución
+    { wch: 20 }, // Estado estudiante
+    { wch: 30 }, // Concepto monitoreo
+    { wch: 18 }  // Fecha monitoreo
+  ];
+  XLSX.utils.book_append_sheet(wb, wsProjects, 'Proyectos de Práctica');
+
+  // 2. HOJA 2: CONSOLIDADO SOCIODEMOGRÁFICO DE LA COHORTE (Imagen 1 Agregada)
+  const aggregatedSocio = {
+    men: 0,
+    women: 0,
+    nonBinary: 0,
+    transgender: 0,
+    other: 0,
+    // Edades
+    age_0_5: 0,
+    age_6_11: 0,
+    age_12_17: 0,
+    age_18_28: 0,
+    age_29_59: 0,
+    age_60_plus: 0,
+    // Nivel educativo
+    edu_none: 0,
+    edu_primary: 0,
+    edu_secondary: 0,
+    edu_technical: 0,
+    edu_university: 0,
+    edu_postgrad: 0,
+    // Estratos
+    strat_1: 0,
+    strat_2: 0,
+    strat_3: 0,
+    strat_4: 0,
+    strat_5: 0,
+    strat_6: 0,
+    // Etnias
+    eth_afro: 0,
+    eth_indigenous: 0,
+    eth_raizal: 0,
+    eth_palenquero: 0,
+    eth_rrom: 0,
+    eth_none: 0,
+    // Grupos prioritarios
+    pop_pregnant: 0,
+    pop_lgbtiq: 0,
+    pop_armedConflict: 0,
+    pop_peasant: 0,
+    pop_singleMothers: 0,
+    pop_migrants: 0,
+    // Diversidad
+    div_physical: 0,
+    div_auditory: 0,
+    div_visual: 0,
+    div_deafBlind: 0,
+    div_cognitive: 0,
+    div_multiple: 0,
+    div_none: 0
+  };
+
+  projects.forEach((p) => {
+    const s = p.sociodemographic;
+    if (!s) return;
+    aggregatedSocio.men += s.genderDistribution?.men || 0;
+    aggregatedSocio.women += s.genderDistribution?.women || 0;
+    aggregatedSocio.nonBinary += s.genderDistribution?.nonBinary || 0;
+    aggregatedSocio.transgender += s.genderDistribution?.transgender || 0;
+    aggregatedSocio.other += s.genderDistribution?.other || 0;
+
+    aggregatedSocio.age_0_5 += s.ageGroups?.earlyChildhood_0_5 || 0;
+    aggregatedSocio.age_6_11 += s.ageGroups?.childhood_6_11 || 0;
+    aggregatedSocio.age_12_17 += s.ageGroups?.adolescence_12_17 || 0;
+    aggregatedSocio.age_18_28 += s.ageGroups?.youth_18_28 || 0;
+    aggregatedSocio.age_29_59 += s.ageGroups?.adulthood_29_59 || 0;
+    aggregatedSocio.age_60_plus += s.ageGroups?.elderly_60_plus || 0;
+
+    aggregatedSocio.edu_none += s.educationLevels?.none || 0;
+    aggregatedSocio.edu_primary += s.educationLevels?.primary || 0;
+    aggregatedSocio.edu_secondary += s.educationLevels?.secondary || 0;
+    aggregatedSocio.edu_technical += s.educationLevels?.technical || 0;
+    aggregatedSocio.edu_university += s.educationLevels?.university || 0;
+    aggregatedSocio.edu_postgrad += s.educationLevels?.postgraduate || 0;
+
+    aggregatedSocio.strat_1 += s.socioeconomicStrata?.stratum1 || 0;
+    aggregatedSocio.strat_2 += s.socioeconomicStrata?.stratum2 || 0;
+    aggregatedSocio.strat_3 += s.socioeconomicStrata?.stratum3 || 0;
+    aggregatedSocio.strat_4 += s.socioeconomicStrata?.stratum4 || 0;
+    aggregatedSocio.strat_5 += s.socioeconomicStrata?.stratum5 || 0;
+    aggregatedSocio.strat_6 += s.socioeconomicStrata?.stratum6 || 0;
+
+    aggregatedSocio.eth_afro += s.ethnicGroups?.afrocolombian || 0;
+    aggregatedSocio.eth_indigenous += s.ethnicGroups?.indigenous || 0;
+    aggregatedSocio.eth_raizal += s.ethnicGroups?.raizal || 0;
+    aggregatedSocio.eth_palenquero += s.ethnicGroups?.palenquero || 0;
+    aggregatedSocio.eth_rrom += s.ethnicGroups?.rrom || 0;
+    aggregatedSocio.eth_none += s.ethnicGroups?.none_mestizo || 0;
+
+    aggregatedSocio.pop_pregnant += s.populationGroups?.pregnant || 0;
+    aggregatedSocio.pop_lgbtiq += s.populationGroups?.lgbtiq || 0;
+    aggregatedSocio.pop_armedConflict += s.populationGroups?.armedConflictVictims || 0;
+    aggregatedSocio.pop_peasant += s.populationGroups?.peasant || 0;
+    aggregatedSocio.pop_singleMothers += s.populationGroups?.singleMotherHeads || 0;
+    aggregatedSocio.pop_migrants += s.populationGroups?.migrants || 0;
+
+    aggregatedSocio.div_physical += s.diversityDisability?.physical || 0;
+    aggregatedSocio.div_auditory += s.diversityDisability?.auditory || 0;
+    aggregatedSocio.div_visual += s.diversityDisability?.visual || 0;
+    aggregatedSocio.div_deafBlind += s.diversityDisability?.deafBlind || 0;
+    aggregatedSocio.div_cognitive += s.diversityDisability?.cognitive || 0;
+    aggregatedSocio.div_multiple += s.diversityDisability?.multiple || 0;
+    aggregatedSocio.div_none += s.diversityDisability?.none || 0;
+  });
+
+  const socioConsolidatedRows: (string | number)[][] = [
+    ['CONSOLIDADO SOCIODEMOGRÁFICO DE IMPACTO COMUNITARIO'],
+    ['Período Académico:', semester],
+    ['Población Total Intervenida por la Facultad:', grandTotalPersons],
+    ['Tasa Promedio de Cumplimiento de Actividades:', grandTotalProposed > 0 ? `${((grandTotalExecuted / grandTotalProposed) * 100).toFixed(1)}%` : '0%'],
+    [],
+    ['VARIABLE SOCIODEMOGRÁFICA', 'TOTAL BENEFICIARIOS COHORTE', '% DE PARTICIPACIÓN'],
+    ['--- DISTRIBUCIÓN POR GÉNERO ---', '', ''],
+    ['Hombres', aggregatedSocio.men, grandTotalPersons > 0 ? `${((aggregatedSocio.men / grandTotalPersons) * 100).toFixed(1)}%` : '0%'],
+    ['Mujeres', aggregatedSocio.women, grandTotalPersons > 0 ? `${((aggregatedSocio.women / grandTotalPersons) * 100).toFixed(1)}%` : '0%'],
+    ['No binario', aggregatedSocio.nonBinary, grandTotalPersons > 0 ? `${((aggregatedSocio.nonBinary / grandTotalPersons) * 100).toFixed(1)}%` : '0%'],
+    ['Transgénero', aggregatedSocio.transgender, grandTotalPersons > 0 ? `${((aggregatedSocio.transgender / grandTotalPersons) * 100).toFixed(1)}%` : '0%'],
+    ['Otro', aggregatedSocio.other, grandTotalPersons > 0 ? `${((aggregatedSocio.other / grandTotalPersons) * 100).toFixed(1)}%` : '0%'],
+    [],
+    ['--- GRUPOS ETARIOS ---', '', ''],
+    ['Primera infancia (0-5 años)', aggregatedSocio.age_0_5, grandTotalPersons > 0 ? `${((aggregatedSocio.age_0_5 / grandTotalPersons) * 100).toFixed(1)}%` : '0%'],
+    ['Infancia (6-11 años)', aggregatedSocio.age_6_11, grandTotalPersons > 0 ? `${((aggregatedSocio.age_6_11 / grandTotalPersons) * 100).toFixed(1)}%` : '0%'],
+    ['Adolescencia (12-17 años)', aggregatedSocio.age_12_17, grandTotalPersons > 0 ? `${((aggregatedSocio.age_12_17 / grandTotalPersons) * 100).toFixed(1)}%` : '0%'],
+    ['Juventud (18-28 años)', aggregatedSocio.age_18_28, grandTotalPersons > 0 ? `${((aggregatedSocio.age_18_28 / grandTotalPersons) * 100).toFixed(1)}%` : '0%'],
+    ['Adultez (29-59 años)', aggregatedSocio.age_29_59, grandTotalPersons > 0 ? `${((aggregatedSocio.age_29_59 / grandTotalPersons) * 100).toFixed(1)}%` : '0%'],
+    ['Vejez (60+ años)', aggregatedSocio.age_60_plus, grandTotalPersons > 0 ? `${((aggregatedSocio.age_60_plus / grandTotalPersons) * 100).toFixed(1)}%` : '0%'],
+    [],
+    ['--- GRUPOS ÉTNICOS ---', '', ''],
+    ['Afrocolombianos / Negros / Raizales / Palenqueros', aggregatedSocio.eth_afro + aggregatedSocio.eth_raizal + aggregatedSocio.eth_palenquero, ''],
+    ['Indígenas', aggregatedSocio.eth_indigenous, ''],
+    ['Rrom o gitanos', aggregatedSocio.eth_rrom, ''],
+    ['Mestizos / Sin adscripción étnica', aggregatedSocio.eth_none, ''],
+    [],
+    ['--- GRUPOS POBLACIONALES PRIORITARIOS ---', '', ''],
+    ['Mujeres gestantes', aggregatedSocio.pop_pregnant, ''],
+    ['Comunidad LGBTIQ+', aggregatedSocio.pop_lgbtiq, ''],
+    ['Víctimas del conflicto armado', aggregatedSocio.pop_armedConflict, ''],
+    ['Población campesina', aggregatedSocio.pop_peasant, ''],
+    ['Madres cabeza de familia', aggregatedSocio.pop_singleMothers, ''],
+    ['Población migrante', aggregatedSocio.pop_migrants, ''],
+    [],
+    ['--- CONDICIÓN DE DISCAPACIDAD Y DIVERSIDAD ---', '', ''],
+    ['Discapacidad Física', aggregatedSocio.div_physical, ''],
+    ['Discapacidad Auditiva', aggregatedSocio.div_auditory, ''],
+    ['Discapacidad Visual', aggregatedSocio.div_visual, ''],
+    ['Sordoceguera', aggregatedSocio.div_deafBlind, ''],
+    ['Discapacidad Cognitiva o Intelectual', aggregatedSocio.div_cognitive, ''],
+    ['Discapacidad Múltiple', aggregatedSocio.div_multiple, ''],
+    ['Sin condición de discapacidad', aggregatedSocio.div_none, '']
+  ];
+
+  const wsSocioConsolidated = XLSX.utils.aoa_to_sheet(socioConsolidatedRows);
+  wsSocioConsolidated['!cols'] = [{ wch: 48 }, { wch: 28 }, { wch: 22 }];
+  XLSX.utils.book_append_sheet(wb, wsSocioConsolidated, 'Consolidado Sociodemográfico');
+
+  const fileName = `Consolidado_Proyectos_y_Sociodemografia_${semester}_${new Date().toISOString().slice(0, 10)}.xlsx`;
   XLSX.writeFile(wb, fileName);
 }
