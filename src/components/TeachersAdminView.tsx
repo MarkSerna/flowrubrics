@@ -609,6 +609,11 @@ export const TeachersAdminView: React.FC<TeachersAdminViewProps> = ({
                         <img
                           src={t.avatarUrl || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80'}
                           alt={t.name}
+                          referrerPolicy="no-referrer"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80';
+                          }}
                           className="w-9 h-9 rounded-full object-cover ring-1 ring-slate-200"
                         />
                         <div>
@@ -1038,6 +1043,11 @@ export const TeachersAdminView: React.FC<TeachersAdminViewProps> = ({
                               <img
                                 src={teacher?.avatarUrl || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80'}
                                 alt={teacher?.name}
+                                referrerPolicy="no-referrer"
+                                onError={(e) => {
+                                  e.currentTarget.onerror = null;
+                                  e.currentTarget.src = 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80';
+                                }}
                                 className="w-7 h-7 rounded-full object-cover ring-1 ring-slate-200 shrink-0"
                               />
                               <div>

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { DriveSyncStatus, PushNotification, TeacherUser, UserRole } from '../types';
 import { FlowRubricsIcon } from './AmigoBrand';
+import { UserAvatar } from './UserAvatar';
 
 interface NavbarProps {
   currentTeacher: TeacherUser;
@@ -227,10 +228,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                     )}
                   </div>
                 </div>
-                <img
-                  src={currentTeacher.avatarUrl || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80'}
-                  alt={currentTeacher.name}
-                  className="w-8 h-8 rounded-full object-cover ring-2 ring-[#007b99]/30"
+                <UserAvatar
+                  src={currentTeacher.avatarUrl}
+                  name={currentTeacher.name}
+                  className="w-8 h-8 rounded-full"
                 />
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
               </button>
@@ -248,10 +249,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {/* Current User Card */}
                   <div className="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-100">
                     <div className="flex items-start gap-2.5">
-                      <img
-                        src={currentTeacher.avatarUrl || 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80'}
-                        alt={currentTeacher.name}
-                        className="w-10 h-10 rounded-full object-cover ring-2 ring-[#007b99]/30 shrink-0 mt-0.5"
+                      <UserAvatar
+                        src={currentTeacher.avatarUrl}
+                        name={currentTeacher.name}
+                        className="w-10 h-10 rounded-full mt-0.5"
                       />
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-bold text-slate-900 truncate">{currentTeacher.name}</p>

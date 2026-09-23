@@ -327,6 +327,10 @@ export const DriveSyncModal: React.FC<DriveSyncModalProps> = ({
                   <img
                     src={account.avatarUrl}
                     alt={account.name}
+                    referrerPolicy="no-referrer"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
                     className="w-9 h-9 rounded-full object-cover border border-slate-200"
                   />
                 ) : (
