@@ -1,0 +1,284 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f8fafc;
+      font-family: "Inter", sans-serif;
+    }
+
+    .s2-bg-dots {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(0, 123, 153, 0.14) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(243, 146, 0, 0.12) 1.5px, transparent 1.5px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+    }
+
+    .s2-header {
+      position: absolute;
+      top: 56px;
+      left: 120px;
+      right: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .s2-kicker {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 24px;
+      border-radius: 9999px;
+      background: #e6f4f7;
+      border: 1.5px solid #007b99;
+      color: #006077;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .s2-steps-bar {
+      display: flex;
+      gap: 14px;
+    }
+
+    .s2-step-pill {
+      padding: 10px 22px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .s2-step-pill.is-active {
+      background: #007b99;
+      border-color: #007b99;
+      color: #ffffff;
+    }
+
+    .s2-step-caption {
+      position: absolute;
+      top: 142px;
+      left: 120px;
+      right: 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .s2-step-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 46px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.025em;
+    }
+
+    .s2-step-sub {
+      font-size: 28px;
+      font-weight: 500;
+      color: #475569;
+    }
+
+    .s2-stage {
+      position: absolute;
+      top: 256px;
+      left: 160px;
+      right: 160px;
+      bottom: 64px;
+    }
+
+    .s2-browser {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      border-radius: 24px;
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .s2-browser-bar {
+      height: 50px;
+      background: #f1f5f9;
+      border-bottom: 1.5px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .s2-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+    }
+
+    .s2-url {
+      margin-left: 18px;
+      padding: 4px 18px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 16px;
+      color: #475569;
+    }
+
+    .s2-viewport {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+
+    .s2-asset-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .s2-callout {
+      position: absolute;
+      right: 32px;
+      bottom: 28px;
+      padding: 16px 28px;
+      border-radius: 16px;
+      background: #0f172a;
+      color: #ffffff;
+      border: 2px solid #f39200;
+      font-size: 28px;
+      font-weight: 700;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.28);
+    }
+
+    .s2-callout span {
+      color: #ffb039;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene2" data-width="1920" data-height="1080">
+    <div class="s2-bg-dots" data-layout-ignore></div>
+
+    <div id="s2-header" class="s2-header">
+      <div class="s2-kicker">Flujo Principal</div>
+      <div class="s2-steps-bar">
+        <div id="s2-pill-1" class="s2-step-pill is-active">1. Diseño</div>
+        <div id="s2-pill-2" class="s2-step-pill">2. Calificación</div>
+        <div id="s2-pill-3" class="s2-step-pill">3. Reportes</div>
+      </div>
+    </div>
+
+    <!-- Paso 1 (0s - 5.2s local) -->
+    <div id="s2-step1" class="clip" data-start="0" data-duration="5.2" style="position:absolute;inset:0;">
+      <div class="s2-step-caption">
+        <div class="s2-step-title">Crea o importa rúbricas en segundos</div>
+        <div class="s2-step-sub">Excel (.xlsx), Word (.docx) o PDF con validación al 100%</div>
+      </div>
+      <div class="s2-stage">
+        <div id="s2-card-1" class="s2-browser">
+          <div class="s2-browser-bar">
+            <div class="s2-dot" style="background:#ef4444"></div>
+            <div class="s2-dot" style="background:#f59e0b"></div>
+            <div class="s2-dot" style="background:#10b981"></div>
+            <div class="s2-url" data-layout-ignore>app.flowrubrics.edu.co/editor-rubricas</div>
+          </div>
+          <div class="s2-viewport" data-layout-allow-overflow>
+            <img id="s2-img-1" class="s2-asset-img" src="assets/01-editor-rubricas.png" alt="Editor de Rúbricas" />
+            <div id="s2-cal-1" class="s2-callout" data-layout-allow-overlap>Ponderación automática <span>100% verificada</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Paso 2 (5.2s - 10.6s local) -->
+    <div id="s2-step2" class="clip" data-start="5.2" data-duration="5.4" style="position:absolute;inset:0;">
+      <div class="s2-step-caption">
+        <div class="s2-step-title">Califica en tiempo real por competencias</div>
+        <div class="s2-step-sub">Escala 0.0 – 5.0 y 7 Ámbitos Oficiales de Psicología</div>
+      </div>
+      <div class="s2-stage">
+        <div id="s2-card-2" class="s2-browser" style="opacity: 0;">
+          <div class="s2-browser-bar">
+            <div class="s2-dot" style="background:#ef4444"></div>
+            <div class="s2-dot" style="background:#f59e0b"></div>
+            <div class="s2-dot" style="background:#10b981"></div>
+            <div class="s2-url" data-layout-ignore>app.flowrubrics.edu.co/sabana-calificaciones</div>
+          </div>
+          <div class="s2-viewport" data-layout-allow-overflow>
+            <img id="s2-img-2" class="s2-asset-img" src="assets/02-sabana-calificaciones.png" alt="Sábana de Calificaciones" />
+            <div id="s2-cal-2" class="s2-callout" data-layout-allow-overlap>Guardado reactivo <span>Anti-F5</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Paso 3 (10.6s - 16.0s local) -->
+    <div id="s2-step3" class="clip" data-start="10.6" data-duration="5.4" style="position:absolute;inset:0;">
+      <div class="s2-step-caption">
+        <div class="s2-step-title">Emite boletines PDF y sábanas .xlsx</div>
+        <div class="s2-step-sub">Certificación digital con hash de integridad (sin firmas manuales)</div>
+      </div>
+      <div class="s2-stage">
+        <div id="s2-card-3" class="s2-browser" style="opacity: 0;">
+          <div class="s2-browser-bar">
+            <div class="s2-dot" style="background:#ef4444"></div>
+            <div class="s2-dot" style="background:#f59e0b"></div>
+            <div class="s2-dot" style="background:#10b981"></div>
+            <div class="s2-url" data-layout-ignore>app.flowrubrics.edu.co/reportes-oficiales</div>
+          </div>
+          <div class="s2-viewport" data-layout-allow-overflow>
+            <img id="s2-img-3" class="s2-asset-img" src="assets/03-reporte-pdf-excel.png" alt="Reportes PDF y Excel" />
+            <div id="s2-cal-3" class="s2-callout" data-layout-allow-overlap>1 clic → <span>PDF Certificado + Excel .xlsx</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#s2-header", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 0);
+
+    // Paso 1 (0 -> 5.2s)
+    tl.fromTo("#s2-card-1", { opacity: 0, y: 32, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "power3.out" }, 0);
+    tl.fromTo("#s2-img-1", { scale: 1 }, { scale: 1.04, duration: 4.2, ease: "none" }, 0.45);
+    tl.fromTo("#s2-cal-1", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 1.1);
+    tl.to("#s2-card-1", { opacity: 0, x: -50, duration: 0.35, ease: "power2.in" }, 4.8);
+
+    // Transición pills a Paso 2
+    tl.to("#s2-pill-1", { backgroundColor: "#ffffff", color: "#334155", borderColor: "#cbd5e1", duration: 0.25 }, 5.1);
+    tl.to("#s2-pill-2", { backgroundColor: "#007b99", color: "#ffffff", borderColor: "#007b99", duration: 0.25 }, 5.1);
+
+    // Paso 2 (5.2 -> 10.6s)
+    tl.fromTo("#s2-card-2", { opacity: 0, x: 60, scale: 0.97 }, { opacity: 1, x: 0, scale: 1, duration: 0.5, ease: "power3.out" }, 5.2);
+    tl.fromTo("#s2-img-2", { scale: 1 }, { scale: 1.04, duration: 4.3, ease: "none" }, 5.65);
+    tl.fromTo("#s2-cal-2", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 6.2);
+    tl.to("#s2-card-2", { opacity: 0, x: -50, duration: 0.35, ease: "power2.in" }, 10.2);
+
+    // Transición pills a Paso 3
+    tl.to("#s2-pill-2", { backgroundColor: "#ffffff", color: "#334155", borderColor: "#cbd5e1", duration: 0.25 }, 10.5);
+    tl.to("#s2-pill-3", { backgroundColor: "#007b99", color: "#ffffff", borderColor: "#007b99", duration: 0.25 }, 10.5);
+
+    // Paso 3 (10.6 -> 16.0s)
+    tl.fromTo("#s2-card-3", { opacity: 0, x: 60, scale: 0.97 }, { opacity: 1, x: 0, scale: 1, duration: 0.5, ease: "power3.out" }, 10.6);
+    tl.fromTo("#s2-img-3", { scale: 1 }, { scale: 1.04, duration: 4.3, ease: "none" }, 11.05);
+    tl.fromTo("#s2-cal-3", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 11.6);
+    tl.to("#s2-card-3", { opacity: 0, duration: 0.35, ease: "power2.in" }, 15.6);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene2"] = tl;
+  </script>
+</template>

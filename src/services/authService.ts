@@ -86,7 +86,27 @@ export function getStoredUserSession(): TeacherUser | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY_AUTH);
     if (raw) {
-      return JSON.parse(raw);
+      const user = JSON.parse(raw);
+      if (
+        user.role === 'COORDINADOR' ||
+        user.id === 'tch-2' ||
+        (user.email && user.email.toLowerCase().includes('marcoesernal')) ||
+        (user.name && user.name.toLowerCase().includes('marco'))
+      ) {
+        const sanitizedUser: TeacherUser = {
+          ...user,
+          id: 'tch-2',
+          name: user.name && !user.name.toLowerCase().includes('marco') ? user.name : 'Dra. Pamela Santa (Coordinadora)',
+          email: 'pamela.santa88@gmail.com',
+          role: 'COORDINADOR',
+          avatarUrl: user.avatarUrl && !user.avatarUrl.includes('photo-1534528741775-53994a69daeb')
+            ? user.avatarUrl
+            : 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80'
+        };
+        localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(sanitizedUser));
+        return sanitizedUser;
+      }
+      return user;
     }
   } catch (err) {
     console.warn('[AuthService] Error parsing stored session:', err);

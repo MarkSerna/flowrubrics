@@ -149,11 +149,11 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/20 text-white font-bold border border-white/30">
                   Coordinación General de Prácticas
                 </span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#fef5e6] text-[#f39200] font-bold border border-[#f39200]/40 flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#f39200]" /> Rúbrica de prácticas
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#fef5e6] text-[#9a5b00] font-bold border border-[#f39200]/40 flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#9a5b00]" /> Rúbrica de prácticas
                 </span>
                 {isCohortClosed && (
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#f39200] text-white font-bold flex items-center gap-1 shadow-xs">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#f39200] text-slate-950 font-bold flex items-center gap-1 shadow-xs">
                     <Lock className="w-3 h-3" /> Cohorte 2026-2 Cerrada y Avalada
                   </span>
                 )}
@@ -187,9 +187,9 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
 
             <button
               onClick={handleDownloadConsolidatedMatrix}
-              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#f39200] hover:bg-[#d98200] text-white text-xs font-bold shadow-md transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#f39200] hover:bg-[#d98200] text-slate-950 text-xs font-bold shadow-md transition-colors cursor-pointer"
             >
-              <FileText className="w-4 h-4 text-white" />
+              <FileText className="w-4 h-4 text-slate-950" />
               <span>Descargar Matriz Consolidada PDF</span>
             </button>
             <div className="flex items-center gap-2">
@@ -233,7 +233,7 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
             <span className="font-semibold">Practicantes</span>
             <Users className="w-4 h-4 text-[#007b99]" />
           </div>
-          <div className="text-2xl font-black text-slate-900">{stats.totalStudents}</div>
+          <div className="text-2xl font-black text-slate-900 tabular-nums-cell">{stats.totalStudents}</div>
           <div className="text-[11px] text-[#848585] mt-1">Cohorte 2026-2 activa</div>
         </div>
 
@@ -242,7 +242,7 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
             <span className="font-semibold">Avance Docente</span>
             <CheckCircle2 className="w-4 h-4 text-[#007b99]" />
           </div>
-          <div className="text-2xl font-black text-[#007b99]">
+          <div className="text-2xl font-black text-[#007b99] tabular-nums-cell">
             {stats.fullyEvaluatedCount} / {stats.totalStudents}
           </div>
           <div className="text-[11px] text-[#848585] mt-1">
@@ -255,7 +255,7 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
             <span className="font-semibold">Promedio General</span>
             <TrendingUp className="w-4 h-4 text-[#007b99]" />
           </div>
-          <div className="text-2xl font-black text-slate-900">
+          <div className="text-2xl font-black text-slate-900 tabular-nums-cell">
             {stats.classAverage.toFixed(1)} <span className="text-xs text-[#848585] font-normal">/ 5.0</span>
           </div>
           <div className="text-[11px] text-[#848585] mt-1">
@@ -268,7 +268,7 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
             <span className="font-semibold">Aprobación</span>
             <Award className="w-4 h-4 text-[#f39200]" />
           </div>
-          <div className="text-2xl font-black text-[#d98200]">{passRate}%</div>
+          <div className="text-2xl font-black text-[#9a5b00] tabular-nums-cell">{passRate}%</div>
           <div className="text-[11px] text-[#848585] mt-1">
             {stats.approvedCount} aprobados • {stats.reprovedCount} en riesgo
           </div>

@@ -82,6 +82,7 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
   const [driveFeedback, setDriveFeedback] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<'CARDS' | 'TABLE'>('CARDS');
   const [expandedStudentId, setExpandedStudentId] = useState<string | null>(null);
+  const [showExportMenu, setShowExportMenu] = useState(false);
 
   // Filter students
   const filteredStudents = useMemo(() => {
@@ -262,40 +263,76 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
             </div>
           </div>
 
-          {/* Quick Metrics Pills */}
+          {/* Quick Metrics Pills & Consolidated Export Menu */}
           <div className="flex items-center gap-2 flex-wrap">
-            <div className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5 border border-slate-200">
+            <div className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold flex items-center gap-1.5 border border-slate-200 tabular-nums-cell">
               <span className="w-2 h-2 rounded-full bg-[#007b99]"></span>
               <span>Evaluados: <strong>{groupStats.fullyEvaluatedCount} / {groupStats.totalStudents}</strong></span>
             </div>
-            <div className="px-3 py-1.5 rounded-lg bg-[#e6f4f7] text-[#007b99] text-xs font-semibold flex items-center gap-1.5 border border-[#007b99]/30">
+            <div className="px-3 py-1.5 rounded-lg bg-[#e6f4f7] text-[#007b99] text-xs font-semibold flex items-center gap-1.5 border border-[#007b99]/30 tabular-nums-cell">
               <span>Promedio Grupo: <strong>{groupStats.classAverage.toFixed(1)} / 5.0</strong></span>
             </div>
+
             <button
-              onClick={handleDownloadConsolidatedPDF}
-              title="Descargar documento PDF oficial con todos los criterios evaluados y la nota final resaltada para cada estudiante"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#007b99] hover:bg-[#006077] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-            >
-              <FileText className="w-3.5 h-3.5 text-white" />
-              <span>Descargar Matriz PDF (Todos los Criterios)</span>
-            </button>
-            <button
+              type="button"
               onClick={handleExportExcel}
               title="Descargar matriz en Excel (.xlsx) con celdas y columnas organizadas"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#007b99] hover:bg-[#006077] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
+              <FileSpreadsheet className="w-3.5 h-3.5 text-white" />
               <span>Exportar Excel (.xlsx)</span>
             </button>
-            <button
-              onClick={handleSaveToDrive}
-              disabled={isUploadingToDrive}
-              title="Guardar matriz consolidada directamente en Google Drive"
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-300 hover:bg-blue-100 text-blue-800 text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
-            >
-              <Cloud className={`w-3.5 h-3.5 text-blue-600 ${isUploadingToDrive ? 'animate-spin' : ''}`} />
-              <span>{isUploadingToDrive ? 'Guardando...' : 'Guardar en Drive'}</span>
-            </button>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setShowExportMenu((prev) => !prev)}
+                aria-expanded={showExportMenu}
+                aria-haspopup="menu"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-slate-600" />
+                <span>Más opciones</span>
+                <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
+              </button>
+
+              {showExportMenu && (
+                <>
+                  <div className="fixed inset-0 z-20" onClick={() => setShowExportMenu(false)} />
+                  <div
+                    role="menu"
+                    className="absolute right-0 mt-1.5 w-60 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-30"
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        handleDownloadConsolidatedPDF();
+                      }}
+                      className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer"
+                    >
+                      <FileText className="w-4 h-4 text-[#007b99]" />
+                      <span>Descargar Matriz PDF</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={isUploadingToDrive}
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        handleSaveToDrive();
+                      }}
+                      className="w-full px-3.5 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                    >
+                      <Cloud className={`w-4 h-4 text-blue-600 ${isUploadingToDrive ? 'animate-spin' : ''}`} />
+                      <span>{isUploadingToDrive ? 'Guardando en Drive...' : 'Guardar en Google Drive'}</span>
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+
             {driveFeedback && (
               <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-[11px] animate-in fade-in flex items-center gap-1">
                 <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -361,12 +398,26 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
               onClick={() => setFilterStatus('PENDING')}
               className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors cursor-pointer ${
                 filterStatus === 'PENDING'
-                  ? 'bg-[#f39200] text-white'
-                  : 'bg-[#fef5e6] text-[#f39200] hover:bg-[#fdeece]'
+                  ? 'bg-[#f39200] text-slate-950 font-bold'
+                  : 'bg-[#fef5e6] text-[#9a5b00] hover:bg-[#fdeece]'
               }`}
             >
               Pendientes ({groupStats.totalStudents - groupStats.fullyEvaluatedCount})
             </button>
+
+            {(searchQuery || filterStatus !== 'ALL' || fieldFilter !== 'ALL') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setFilterStatus('ALL');
+                  setFieldFilter('ALL');
+                }}
+                className="px-2.5 py-1 text-xs rounded-md font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"
+              >
+                Limpiar filtros
+              </button>
+            )}
 
             {/* View Mode Toggle (Mobile only) */}
             <div className="flex md:hidden items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 ml-auto">

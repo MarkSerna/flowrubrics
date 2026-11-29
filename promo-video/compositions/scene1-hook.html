@@ -1,0 +1,254 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0f172a;
+      font-family: "Inter", sans-serif;
+    }
+
+    .s1-bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(rgba(0, 123, 153, 0.22) 1.5px, transparent 1.5px),
+        radial-gradient(rgba(243, 146, 0, 0.14) 1.5px, transparent 1.5px);
+      background-size: 48px 48px;
+      background-position: 0 0, 24px 24px;
+    }
+
+    .s1-glow-teal {
+      position: absolute;
+      width: 900px;
+      height: 900px;
+      left: -180px;
+      top: -220px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(0, 123, 153, 0.34) 0%, rgba(0, 123, 153, 0) 70%);
+    }
+
+    .s1-glow-amber {
+      position: absolute;
+      width: 760px;
+      height: 760px;
+      right: -160px;
+      bottom: -200px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(243, 146, 0, 0.22) 0%, rgba(243, 146, 0, 0) 70%);
+    }
+
+    .s1-problem-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 180px;
+      text-align: center;
+    }
+
+    .s1-pill-alert {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 32px;
+      border-radius: 9999px;
+      background: rgba(243, 146, 0, 0.16);
+      border: 1.5px solid rgba(243, 146, 0, 0.6);
+      color: #ffb039;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 36px;
+    }
+
+    .s1-problem-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 76px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      max-width: 1320px;
+    }
+
+    .s1-problem-title span {
+      color: #ffb039;
+    }
+
+    .s1-chaos-chips {
+      display: flex;
+      gap: 24px;
+      margin-top: 48px;
+    }
+
+    .s1-chip {
+      padding: 18px 32px;
+      border-radius: 16px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1.5px solid rgba(148, 163, 184, 0.3);
+      color: #e2e8f0;
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    .s1-brand-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 100px 160px;
+      text-align: center;
+    }
+
+    .s1-logo-row {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      margin-bottom: 28px;
+    }
+
+    .s1-wordmark {
+      font-family: "Outfit", sans-serif;
+      font-size: 112px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .s1-wordmark span {
+      color: #38bdf8;
+    }
+
+    .s1-tagline {
+      font-size: 40px;
+      font-weight: 600;
+      color: #e6f4f7;
+      max-width: 1200px;
+      line-height: 1.3;
+    }
+
+    .s1-inst-badge {
+      margin-top: 36px;
+      padding: 14px 34px;
+      border-radius: 9999px;
+      background: rgba(0, 123, 153, 0.32);
+      border: 1.5px solid rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene1" data-width="1920" data-height="1080">
+    <div class="s1-bg-grid" data-layout-ignore></div>
+    <div class="s1-glow-teal" data-layout-ignore></div>
+    <div class="s1-glow-amber" data-layout-ignore></div>
+
+    <!-- Problema (0s - 2.65s) -->
+    <div id="s1-problem" class="clip s1-problem-wrap" data-start="0" data-duration="2.65">
+      <div id="s1-alert" class="s1-pill-alert">El reto de evaluar prácticas</div>
+      <h1 id="s1-prob-h1" class="s1-problem-title">
+        ¿Rúbricas dispersas, <span>cálculos manuales</span> y actas sin trazabilidad?
+      </h1>
+      <div id="s1-chips" class="s1-chaos-chips">
+        <div class="s1-chip">Archivos sueltos</div>
+        <div class="s1-chip">Errores de ponderación</div>
+        <div class="s1-chip">Firmas lentas</div>
+      </div>
+    </div>
+
+    <!-- Solución / Marca (2.65s - 6.0s) -->
+    <div id="s1-brand" class="clip s1-brand-wrap" data-start="2.65" data-duration="3.35">
+      <div id="s1-logo-row" class="s1-logo-row">
+        <svg id="s1-icon" width="136" height="136" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="s1FrBg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#003e4d" />
+              <stop offset="50%" stop-color="#005a6f" />
+              <stop offset="100%" stop-color="#007b99" />
+            </linearGradient>
+            <linearGradient id="s1FrWhite" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="100%" stop-color="#e8f8fa" />
+            </linearGradient>
+            <linearGradient id="s1FrAmber" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffb039" />
+              <stop offset="100%" stop-color="#f39200" />
+            </linearGradient>
+          </defs>
+          <rect x="5" y="5" width="90" height="90" rx="24" fill="url(#s1FrBg)" />
+          <rect x="6.5" y="6.5" width="87" height="87" rx="22.5" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.22" fill="none" />
+          <rect x="23" y="24" width="11" height="52" rx="5.5" fill="url(#s1FrWhite)" />
+          <rect x="23" y="24" width="46" height="11" rx="5.5" fill="url(#s1FrWhite)" />
+          <rect x="23" y="44" width="34" height="11" rx="5.5" fill="url(#s1FrWhite)" />
+          <path d="M48 66 L62 79 L83 45" stroke="url(#s1FrAmber)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="77" cy="24" r="5" fill="#f39200" stroke="#ffffff" stroke-width="2" />
+        </svg>
+        <div class="s1-wordmark">Flow<span>Rubrics</span></div>
+      </div>
+      <p id="s1-tagline" class="s1-tagline">
+        Evaluación por Rúbricas y Trazabilidad 360°
+      </p>
+      <div id="s1-inst" class="s1-inst-badge">
+        Universidad Católica Luis Amigó
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    // Frame 0 ya visible para thumbnail limpio
+    tl.fromTo(
+      "#s1-prob-h1",
+      { scale: 0.97, y: 10 },
+      { scale: 1, y: 0, duration: 0.45, ease: "power3.out" },
+      0
+    );
+    tl.fromTo(
+      "#s1-chips .s1-chip",
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.38, stagger: 0.12, ease: "power3.out" },
+      0.35
+    );
+    tl.to("#s1-problem", { opacity: 0, scale: 0.94, duration: 0.35, ease: "power2.in" }, 2.25);
+
+    // Fase Marca (2.65s -> 6.0s)
+    tl.fromTo(
+      "#s1-icon",
+      { opacity: 0, scale: 0.65, rotation: -10 },
+      { opacity: 1, scale: 1, rotation: 0, duration: 0.5, ease: "back.out(1.6)" },
+      2.65
+    );
+    tl.fromTo(
+      "#s1-logo-row .s1-wordmark",
+      { opacity: 0, x: 36 },
+      { opacity: 1, x: 0, duration: 0.45, ease: "power4.out" },
+      2.75
+    );
+    tl.fromTo(
+      "#s1-tagline",
+      { opacity: 0, y: 20 },
+      { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" },
+      3.0
+    );
+    tl.fromTo(
+      "#s1-inst",
+      { opacity: 0, y: 18 },
+      { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" },
+      3.3
+    );
+    tl.to("#s1-brand", { opacity: 0, duration: 0.35, ease: "power2.in" }, 5.6);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene1"] = tl;
+  </script>
+</template>

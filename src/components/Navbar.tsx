@@ -17,9 +17,10 @@ import {
   Database,
   Menu,
   Users,
-  UserCheck
+  UserCheck,
+  Settings
 } from 'lucide-react';
-import { DriveSyncStatus, PushNotification, TeacherUser, UserRole } from '../types';
+import { DEFAULT_UI_CONFIG, DriveSyncStatus, PushNotification, TeacherUser, UiConfigSettings, UserRole } from '../types';
 import { FlowRubricsIcon } from './AmigoBrand';
 import { UserAvatar } from './UserAvatar';
 
@@ -40,6 +41,8 @@ interface NavbarProps {
   onOpenBackupModal?: () => void;
   onToggleSidebar?: () => void;
   onLogout?: () => void;
+  uiSettings?: UiConfigSettings;
+  onOpenSettings?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -58,7 +61,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenSemesterModal,
   onOpenBackupModal,
   onToggleSidebar,
-  onLogout
+  onLogout,
+  uiSettings = DEFAULT_UI_CONFIG,
+  onOpenSettings
 }) => {
   const [showUserDropdown, setShowUserDropdown] = useState(false);
   const unreadNotifications = notifications.filter(n => !n.read).length;
@@ -92,7 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       label: 'Estudiante (Solo Lectura)', 
       bg: 'bg-[#fef5e6]', 
       border: 'border-[#f39200]/40', 
-      text: 'text-[#d98200]' 
+      text: 'text-[#9a5b00]' 
     }
   };
 
@@ -130,17 +135,19 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </div>
             <div className="flex items-center gap-2 text-xs text-[#848585] mt-0.5 truncate">
-              <span className="truncate hidden sm:inline">Supervisora: <strong className="text-slate-700 font-semibold">Dra. Olga Lucila Guarín Becerra</strong></span>
-              <span className="hidden sm:inline">•</span>
-              <button 
-                onClick={onOpenDriveModal}
-                className="flex items-center gap-1 text-[#007b99] hover:text-[#006077] font-medium transition-colors cursor-pointer shrink-0"
-                title="Ver estado en Google Drive"
-              >
-                <Cloud className="w-3.5 h-3.5 text-[#007b99]" />
-                <span>{driveStatus.status === 'SYNCED' ? 'Drive Sincronizado' : 'Sincronizando...'}</span>
-              </button>
-              <span>•</span>
+              {uiSettings.showNavbarDriveControls && (
+                <>
+                  <button 
+                    onClick={onOpenDriveModal}
+                    className="flex items-center gap-1 text-[#007b99] hover:text-[#006077] font-medium transition-colors cursor-pointer shrink-0"
+                    title="Ver estado en Google Drive"
+                  >
+                    <Cloud className="w-3.5 h-3.5 text-[#007b99]" />
+                    <span>{driveStatus.status === 'SYNCED' ? 'Drive Sincronizado' : 'Sincronizando...'}</span>
+                  </button>
+                  <span>•</span>
+                </>
+              )}
               <span 
                 onClick={onOpenBackupModal}
                 className="inline-flex items-center gap-1 text-emerald-700 font-medium hover:underline cursor-pointer" 
@@ -157,45 +164,39 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center gap-2.5 shrink-0">
 
 
-          {/* E2EE & SOC2 Badge */}
-          <div 
-            className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#e6f4f7] text-[#007b99] text-xs border border-[#007b99]/30 font-semibold"
-            title="Cifrado institucional verificado bajo estándar SOC2 Type II"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#007b99]" />
-            <span>SOC2 Type II</span>
-          </div>
-
-          {/* Sync Now Button */}
-          <button
-            onClick={onSyncDrive}
-            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors cursor-pointer"
-            title="Sincronizar cambios a Google Drive ahora"
-          >
-            <Cloud className="w-3.5 h-3.5 text-[#007b99]" />
-            <span>Sincronizar</span>
-          </button>
-
-          {/* Backup & Data Center Button */}
-          {onOpenBackupModal && (
-            <button
-              onClick={onOpenBackupModal}
-              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors cursor-pointer"
-              title="Descargar o restaurar copias de respaldo (.json) y ver estado de almacenamiento"
+          {/* E2EE & SOC2 Badge (Configurable) */}
+          {uiSettings.showNavbarSoc2Badge && (
+            <div 
+              className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#e6f4f7] text-[#007b99] text-xs border border-[#007b99]/30 font-semibold"
+              title="Cifrado institucional verificado bajo estándar SOC2 Type II"
             >
-              <Database className="w-3.5 h-3.5 text-[#004e60]" />
-              <span>Respaldos</span>
+              <ShieldCheck className="w-3.5 h-3.5 text-[#007b99]" />
+              <span>SOC2 Type II</span>
+            </div>
+          )}
+
+          {/* Sync Now Button (Configurable) */}
+          {uiSettings.showNavbarDriveControls && (
+            <button
+              onClick={onSyncDrive}
+              className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors cursor-pointer"
+              title="Sincronizar cambios a Google Drive ahora"
+            >
+              <Cloud className="w-3.5 h-3.5 text-[#007b99]" />
+              <span>Sincronizar</span>
             </button>
           )}
 
-          {/* Semester Report Button (Amigo Blue) */}
-          <button
-            onClick={onOpenSemesterReport}
-            className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#007b99] hover:bg-[#006077] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 text-white" />
-            <span>Informe Semestral</span>
-          </button>
+          {/* Semester Report Button (Configurable) */}
+          {uiSettings.showNavbarSemesterReportBtn && (
+            <button
+              onClick={onOpenSemesterReport}
+              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#007b99] hover:bg-[#006077] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5 text-white" />
+              <span>Informe Semestral</span>
+            </button>
+          )}
 
           {/* Push Notifications Button */}
           <button
@@ -291,7 +292,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <div className="space-y-1">
                         {/* 1. Coordinador (Superadmin) */}
                         {(() => {
-                          const coordUser = teachers.find((t) => t.role === 'COORDINADOR') || currentTeacher;
+                          const coordUser = teachers.find((t) => t.role === 'COORDINADOR' && !t.name.toLowerCase().includes('marco')) || {
+                            id: 'tch-2',
+                            name: 'Dra. Pamela Santa (Coordinadora)',
+                            email: 'pamela.santa88@gmail.com',
+                            role: 'COORDINADOR',
+                            department: 'Coordinación General de Prácticas y Proyectos (Superadmin)',
+                            status: 'ACTIVO',
+                            mfaEnabled: true,
+                            lastLogin: 'En línea ahora',
+                            avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
+                            assignedStudentIds: ['std-1', 'std-2', 'std-3', 'std-4', 'std-5', 'std-6', 'std-7', 'std-8', 'std-9', 'std-10', 'std-11', 'std-12']
+                          };
                           const isCurrent = currentTeacher.role === 'COORDINADOR';
                           return (
                             <button
@@ -409,7 +421,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                   {/* Centro de Datos y Respaldo (.json) */}
                   {onOpenBackupModal && (
-                    <div className="pt-1.5 mt-1.5 border-t border-slate-100">
+                    <div className="pt-1.5 mt-1.5 border-t border-slate-100 space-y-1">
                       <button
                         onClick={() => {
                           setShowUserDropdown(false);
@@ -419,6 +431,34 @@ export const Navbar: React.FC<NavbarProps> = ({
                       >
                         <Database className="w-3.5 h-3.5 text-[#007b99]" />
                         <span>Centro de Datos y Respaldo (.json)</span>
+                      </button>
+
+                      {onOpenSettings && (
+                        <button
+                          onClick={() => {
+                            setShowUserDropdown(false);
+                            onOpenSettings();
+                          }}
+                          className="w-full text-left px-3 py-2 rounded-xl flex items-center gap-2 text-xs text-slate-700 hover:bg-slate-100 font-semibold transition-colors cursor-pointer"
+                        >
+                          <Settings className="w-3.5 h-3.5 text-[#007b99]" />
+                          <span>Configuración</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {!onOpenBackupModal && onOpenSettings && (
+                    <div className="pt-1.5 mt-1.5 border-t border-slate-100">
+                      <button
+                        onClick={() => {
+                          setShowUserDropdown(false);
+                          onOpenSettings();
+                        }}
+                        className="w-full text-left px-3 py-2 rounded-xl flex items-center gap-2 text-xs text-slate-700 hover:bg-slate-100 font-semibold transition-colors cursor-pointer"
+                      >
+                        <Settings className="w-3.5 h-3.5 text-[#007b99]" />
+                        <span>Configuración</span>
                       </button>
                     </div>
                   )}

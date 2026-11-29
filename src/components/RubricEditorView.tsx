@@ -59,7 +59,7 @@ export const RubricEditorView: React.FC<RubricEditorViewProps> = ({
   // Local copy of all rubrics for editing
   const [localRubrics, setLocalRubrics] = useState<PracticeRubric[]>(
     practiceRubrics && practiceRubrics.length > 0
-      ? JSON.parse(JSON.stringify(practiceRubrics))
+      ? structuredClone(practiceRubrics)
       : [
           {
             id: 'rub-1',
@@ -299,7 +299,7 @@ export const RubricEditorView: React.FC<RubricEditorViewProps> = ({
     let templateCriteria: RubricCriterion[] = [];
 
     if (newRubricForm.templateMode === 'CLONE_CURRENT') {
-      templateCriteria = JSON.parse(JSON.stringify(currentRubric.criteria));
+      templateCriteria = structuredClone(currentRubric.criteria);
     } else {
       templateCriteria = [
         {
@@ -367,7 +367,7 @@ export const RubricEditorView: React.FC<RubricEditorViewProps> = ({
       description: newRubricForm.description.trim() || 'Rúbrica oficial para producto de práctica en psicología.',
       semester: newRubricForm.semester || '2026-2',
       criteria: templateCriteria,
-      scaleLevels: JSON.parse(JSON.stringify(SCALE_LEVELS)),
+      scaleLevels: structuredClone(SCALE_LEVELS),
       createdAt: new Date().toISOString().slice(0, 10),
       updatedAt: new Date().toISOString().slice(0, 10),
       isActive: true

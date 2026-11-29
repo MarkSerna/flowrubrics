@@ -385,3 +385,34 @@ export interface PracticeProjectEvaluation {
   coordinatorNotes?: string;
 }
 
+export interface UiConfigSettings {
+  // Módulos opcionales del Sidebar
+  showProjectMatrix: boolean;
+  showFinalRubric: boolean;
+  showEmailReports: boolean;
+  showGroupStats: boolean;
+  showSecuritySoc2: boolean;
+  showStudentSimulationForTeachers: boolean;
+  showRubricConsultForTeachers: boolean;
+  // Elementos del Navbar
+  showNavbarDriveControls: boolean;
+  showNavbarSoc2Badge: boolean;
+  showNavbarSemesterReportBtn: boolean;
+  // Preferencias generales
+  showSidebarBadges: boolean;
+}
+
+export const DEFAULT_UI_CONFIG: UiConfigSettings = {
+  showProjectMatrix: true,
+  showFinalRubric: true,
+  showEmailReports: true,
+  showGroupStats: false,
+  showSecuritySoc2: false,
+  showStudentSimulationForTeachers: false,
+  showRubricConsultForTeachers: false,
+  showNavbarDriveControls: false,
+  showNavbarSoc2Badge: false,
+  showNavbarSemesterReportBtn: false,
+  showSidebarBadges: true
+};
+

@@ -16,7 +16,8 @@ import {
   SecuritySettings, 
   PushNotification, 
   DriveSyncStatus,
-  PracticeProjectEvaluation
+  PracticeProjectEvaluation,
+  UiConfigSettings
 } from '../types';
 
 export const FLOWRUBRICS_STORAGE_KEY = 'FLOWRUBRICS_DATA_V1';
@@ -40,6 +41,7 @@ export interface FlowRubricsAppState {
   securitySettings: SecuritySettings;
   notifications: PushNotification[];
   driveStatus: DriveSyncStatus;
+  uiSettings?: UiConfigSettings;
   version?: number;
   lastSavedAt?: string;
 }
@@ -54,6 +56,61 @@ export interface BackupPackage {
 }
 
 /**
+ * Sanitiza cualquier rastro de sesiones o usuarios legados anteriores en los datos persistidos.
+ */
+export function sanitizeStoredAppState(state: Partial<FlowRubricsAppState>): Partial<FlowRubricsAppState> {
+  if (!state) return state;
+  if (state.teachers) {
+    state.teachers = state.teachers.map((t) => {
+      if (t.role === 'COORDINADOR' || t.id === 'tch-2' || (t.email && t.email.toLowerCase().includes('marcoesernal')) || (t.name && t.name.toLowerCase().includes('marco'))) {
+        return {
+          id: 'tch-2',
+          name: t.name && !t.name.toLowerCase().includes('marco') ? t.name : 'Dra. Pamela Santa (Coordinadora)',
+          email: 'pamela.santa88@gmail.com',
+          role: 'COORDINADOR' as const,
+          department: 'Coordinación General de Prácticas y Proyectos (Superadmin)',
+          status: 'ACTIVO' as const,
+          mfaEnabled: true,
+          lastLogin: 'En línea ahora',
+          avatarUrl: t.avatarUrl && !t.avatarUrl.includes('photo-1534528741775-53994a69daeb')
+            ? t.avatarUrl
+            : 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
+          assignedStudentIds: ['std-1', 'std-2', 'std-3', 'std-4', 'std-5', 'std-6', 'std-7', 'std-8', 'std-9', 'std-10', 'std-11', 'std-12']
+        };
+      }
+      return t;
+    });
+  }
+  if (state.currentTeacher) {
+    const ct = state.currentTeacher;
+    if (ct.role === 'COORDINADOR' || ct.id === 'tch-2' || (ct.email && ct.email.toLowerCase().includes('marcoesernal')) || (ct.name && ct.name.toLowerCase().includes('marco'))) {
+      state.currentTeacher = {
+        ...ct,
+        id: 'tch-2',
+        name: ct.name && !ct.name.toLowerCase().includes('marco') ? ct.name : 'Dra. Pamela Santa (Coordinadora)',
+        email: 'pamela.santa88@gmail.com',
+        avatarUrl: ct.avatarUrl && !ct.avatarUrl.includes('photo-1534528741775-53994a69daeb')
+          ? ct.avatarUrl
+          : 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80'
+      };
+    }
+  }
+  if (state.auditLogs) {
+    state.auditLogs = state.auditLogs.map((l) => {
+      if (l.userEmail && l.userEmail.toLowerCase().includes('marcoesernal')) {
+        return {
+          ...l,
+          userEmail: 'pamela.santa88@gmail.com',
+          userName: 'Dra. Pamela Santa'
+        };
+      }
+      return l;
+    });
+  }
+  return state;
+}
+
+/**
  * Carga el estado guardado en el almacenamiento local del navegador (localStorage).
  * Retorna null si no existe información previa o si ocurre un fallo al deserializar.
  */
@@ -62,7 +119,10 @@ export function loadStoredAppState(): Partial<FlowRubricsAppState> | null {
     const raw = localStorage.getItem(FLOWRUBRICS_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return parsed;
+    const sanitized = sanitizeStoredAppState(parsed);
+    // Guardar inmediatamente la versión sanitizada para purgar localStorage
+    saveAppState(sanitized);
+    return sanitized;
   } catch (error) {
     console.error('Error al cargar datos desde localStorage:', error);
     return null;

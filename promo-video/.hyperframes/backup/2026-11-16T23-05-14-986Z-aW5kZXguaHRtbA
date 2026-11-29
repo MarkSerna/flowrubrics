@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es" data-composition-variables="[
+    {&quot;id&quot;:&quot;brandName&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Marca&quot;,&quot;default&quot;:&quot;FlowRubrics&quot;},
+    {&quot;id&quot;:&quot;institution&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Institución&quot;,&quot;default&quot;:&quot;Universidad Católica Luis Amigó&quot;},
+    {&quot;id&quot;:&quot;ctaText&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Llamado a la acción&quot;,&quot;default&quot;:&quot;Comienza hoy en FlowRubrics&quot;}
+  ]">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <title>FlowRubrics — Video Promocional (45s)</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --amigo-blue: #007b99;
+        --amigo-blue-dark: #006077;
+        --amigo-blue-deep: #003e4d;
+        --amigo-blue-light: #e6f4f7;
+        --amigo-orange: #f39200;
+        --amigo-orange-dark: #d98200;
+        --amigo-orange-light: #fef5e6;
+        --emerald: #059669;
+        --slate-900: #0f172a;
+        --slate-50: #f8fafc;
+        --font-display: "Outfit", sans-serif;
+        --font-sans: "Inter", sans-serif;
+        --font-mono: "JetBrains Mono", monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0f172a;
+        font-family: var(--font-sans);
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+      }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-uru8" id="root" data-composition-id="main" data-start="0" data-duration="45" data-width="1920" data-height="1080" data-fps="60">
+      <!-- Escena 1: Hook (0s - 6s) -->
+      <div data-hf-id="hf-1nft" id="scene1" data-composition-id="scene1" data-composition-src="compositions/scene1-hook.html" data-start="0" data-duration="6" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 1"></div>
+
+      <!-- Escena 2: Flujo Principal (6s - 22s) -->
+      <div data-hf-id="hf-b7ir" id="scene2" data-composition-id="scene2" data-composition-src="compositions/scene2-flujo.html" data-start="6" data-duration="16" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 2"></div>
+
+      <!-- Escena 3: Google Workspace y Ventajas (22s - 37s) -->
+      <div data-hf-id="hf-3dnx" id="scene3" data-composition-id="scene3" data-composition-src="compositions/scene3-workspace.html" data-start="22" data-duration="15" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 3"></div>
+
+      <!-- Escena 4: Cierre y CTA (37s - 45s) -->
+      <div data-hf-id="hf-pon6" id="scene4" data-composition-id="scene4" data-composition-src="compositions/scene4-cierre.html" data-start="37" data-duration="8" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index: 4"></div>
+
+      <!-- Pista de música ambiental (45s) -->
+      <audio data-playback-rate="0.94" data-hf-id="hf-lrwm" id="bgm-bed" class="clip" src="assets/bgm-flowrubrics.mp3" data-start="0" data-duration="45" data-volume="2.19786" data-fade-in="1.0" data-fade-out="2.0" data-track-index="1"></audio>
+
+      <!-- Efectos de sonido sincronizados con cortes y acciones -->
+      <audio data-hf-id="hf-ohm0" id="sfx-pop-1" class="clip" src="assets/sfx/pop.mp3" data-start="0.38" data-duration="0.4" data-volume="0.65" data-track-index="2"></audio>
+      <audio data-hf-id="hf-2bfd" id="sfx-brand" class="clip" src="assets/sfx/sparkle.mp3" data-start="2.67" data-duration="1.5" data-volume="0.7" data-track-index="2"></audio>
+      <audio data-hf-id="hf-ji0v" id="sfx-cut-2" class="clip" src="assets/sfx/whoosh-cinematic.mp3" data-start="6.02" data-duration="1.4" data-volume="0.7" data-track-index="2"></audio>
+      <audio data-hf-id="hf-j8ok" id="sfx-step-2" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="11.22" data-duration="0.8" data-volume="0.6" data-track-index="2"></audio>
+      <audio data-hf-id="hf-eony" id="sfx-step-3" class="clip" src="assets/sfx/whoosh-short.mp3" data-start="16.62" data-duration="0.8" data-volume="0.6" data-track-index="2"></audio>
+      <audio data-hf-id="hf-t2s4" id="sfx-cut-3" class="clip" src="assets/sfx/whoosh.mp3" data-start="22.02" data-duration="0.9" data-volume="0.7" data-track-index="2"></audio>
+      <audio data-hf-id="hf-l10r" id="sfx-card-1" class="clip" src="assets/sfx/click-soft.mp3" data-start="23.02" data-duration="0.3" data-volume="0.6" data-track-index="2"></audio>
+      <audio data-hf-id="hf-cshx" id="sfx-card-2" class="clip" src="assets/sfx/click-soft.mp3" data-start="23.38" data-duration="0.3" data-volume="0.6" data-track-index="2"></audio>
+      <audio data-hf-id="hf-vw5m" id="sfx-card-3" class="clip" src="assets/sfx/click-soft.mp3" data-start="23.72" data-duration="0.3" data-volume="0.6" data-track-index="2"></audio>
+      <audio data-hf-id="hf-sh6c" id="sfx-riser" class="clip" src="assets/sfx/riser.mp3" data-start="35.4" data-duration="1.6" data-volume="0.65" data-track-index="2"></audio>
+      <audio data-hf-id="hf-76do" id="sfx-impact" class="clip" src="assets/sfx/impact-bass-1.mp3" data-start="37.02" data-duration="0.95" data-volume="0.75" data-track-index="2"></audio>
+      <audio data-hf-id="hf-7xh9" id="sfx-cta" class="clip" src="assets/sfx/chime.mp3" data-start="38.02" data-duration="1.8" data-volume="0.7" data-track-index="2"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>

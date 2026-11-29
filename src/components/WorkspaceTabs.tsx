@@ -23,7 +23,8 @@ export type WorkspaceTab =
   | 'security_soc2'
   | 'coordinator_hub'
   | 'student_portal'
-  | 'project_matrix';
+  | 'project_matrix'
+  | 'settings';
 
 interface WorkspaceTabsProps {
   activeTab: WorkspaceTab;

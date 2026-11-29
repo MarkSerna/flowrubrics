@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e6f4f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" rx="20" fill="url(#bg1)"/>
+  <!-- Topbar mockup -->
+  <rect x="0" y="0" width="1280" height="64" rx="20" fill="#007b99"/>
+  <rect x="0" y="44" width="1280" height="20" fill="#007b99"/>
+  <circle cx="36" cy="32" r="10" fill="#f39200"/>
+  <text x="60" y="38" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#ffffff">FlowRubrics — Editor de Rúbricas y Ponderación</text>
+  <!-- Placeholder Badge -->
+  <rect x="860" y="16" width="396" height="32" rx="16" fill="#fef5e6" stroke="#f39200" stroke-width="1.5"/>
+  <text x="1058" y="37" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#d98200">PLACEHOLDER: 01-editor-rubricas</text>
+
+  <!-- Sidebar -->
+  <rect x="24" y="88" width="260" height="608" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="48" y="128" font-family="Inter, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Dimensiones (100%)</text>
+  <rect x="44" y="150" width="220" height="56" rx="12" fill="#e6f4f7" stroke="#007b99" stroke-width="1.5"/>
+  <text x="60" y="184" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#006077">1. Competencia Clínica (40%)</text>
+  <rect x="44" y="220" width="220" height="56" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="60" y="254" font-family="Inter, sans-serif" font-size="15" font-weight="600" fill="#475569">2. Ética Profesional (30%)</text>
+  <rect x="44" y="290" width="220" height="56" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="60" y="324" font-family="Inter, sans-serif" font-size="15" font-weight="600" fill="#475569">3. Informe Técnico (30%)</text>
+
+  <!-- Main Editor Panel -->
+  <rect x="308" y="88" width="948" height="608" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="340" y="136" font-family="Inter, sans-serif" font-size="22" font-weight="800" fill="#0f172a">Criterios de Evaluación — Cohorte 2026-2</text>
+  <rect x="1040" y="110" width="188" height="40" rx="10" fill="#f39200"/>
+  <text x="1134" y="135" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#ffffff">+ Importar .xlsx/.docx</text>
+
+  <!-- Criteria rows -->
+  <rect x="340" y="176" width="884" height="140" rx="14" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="364" y="212" font-family="Inter, sans-serif" font-size="17" font-weight="700" fill="#007b99">Criterio 1.1: Diagnóstico e Intervención Psicosocial</text>
+  <rect x="1110" y="190" width="90" height="28" rx="14" fill="#ecfdf5"/>
+  <text x="1155" y="209" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#059669">Peso: 25%</text>
+  <rect x="364" y="232" width="200" height="64" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1"/>
+  <text x="464" y="262" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#059669">Superior (4.5 - 5.0)</text>
+  <rect x="576" y="232" width="200" height="64" rx="10" fill="#e6f4f7" stroke="#007b99" stroke-width="1"/>
+  <text x="676" y="262" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#007b99">Alto (3.8 - 4.4)</text>
+  <rect x="788" y="232" width="200" height="64" rx="10" fill="#fef5e6" stroke="#d97706" stroke-width="1"/>
+  <text x="888" y="262" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#d97706">Básico (3.0 - 3.7)</text>
+  <rect x="1000" y="232" width="200" height="64" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1"/>
+  <text x="1100" y="262" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#dc2626">Bajo (&lt; 3.0)</text>
+
+  <!-- Center watermark -->
+  <rect x="420" y="380" width="660" height="110" rx="16" fill="#0f172a" fill-opacity="0.88"/>
+  <text x="750" y="425" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#ffffff">CAPTURA REQUERIDA: Editor de Rúbricas (RubricEditorView)</text>
+  <text x="750" y="460" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" fill="#f39200">Guardar como: promo-video/assets/01-editor-rubricas.png</text>
+</svg>

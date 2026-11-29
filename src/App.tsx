@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar';
 import { WorkspaceTab } from './components/WorkspaceTabs';
-import { Sidebar } from './components/Sidebar';
+import { Sidebar, DesktopSidebarRail } from './components/Sidebar';
 import { LoginView } from './components/LoginView';
 import { GradingSheetView } from './components/GradingSheetView';
 import { 
@@ -12,13 +12,14 @@ import {
   saveCoordinatorMasterSession
 } from './services/authService';
 import { StudentEvaluationModal } from './components/StudentEvaluationModal';
-import { RubricEditorView } from './components/RubricEditorView';
-import { GroupStatisticsView } from './components/GroupStatisticsView';
-import { EmailReportsView } from './components/EmailReportsView';
-import { TeachersAdminView } from './components/TeachersAdminView';
-import { SecuritySOC2View } from './components/SecuritySOC2View';
-import { StudentPortalView } from './components/StudentPortalView';
-import { CoordinatorDashboardView } from './components/CoordinatorDashboardView';
+const RubricEditorView = lazy(() => import('./components/RubricEditorView').then((m) => ({ default: m.RubricEditorView })));
+const GroupStatisticsView = lazy(() => import('./components/GroupStatisticsView').then((m) => ({ default: m.GroupStatisticsView })));
+const EmailReportsView = lazy(() => import('./components/EmailReportsView').then((m) => ({ default: m.EmailReportsView })));
+const TeachersAdminView = lazy(() => import('./components/TeachersAdminView').then((m) => ({ default: m.TeachersAdminView })));
+const SecuritySOC2View = lazy(() => import('./components/SecuritySOC2View').then((m) => ({ default: m.SecuritySOC2View })));
+const StudentPortalView = lazy(() => import('./components/StudentPortalView').then((m) => ({ default: m.StudentPortalView })));
+const CoordinatorDashboardView = lazy(() => import('./components/CoordinatorDashboardView').then((m) => ({ default: m.CoordinatorDashboardView })));
+const SettingsView = lazy(() => import('./components/SettingsView').then((m) => ({ default: m.SettingsView })));
 import { SemesterReportModal } from './components/SemesterReportModal';
 import { DriveSyncModal } from './components/DriveSyncModal';
 import { MfaModal } from './components/MfaModal';
@@ -27,8 +28,8 @@ import { Toaster, toast } from './components/ui/sonner';
 import { ShieldAlert, CheckCircle2, Clock } from 'lucide-react';
 import { CoordinatorAccessBanner } from './components/CoordinatorAccessBanner';
 import { SemesterManagerModal } from './components/SemesterManagerModal';
-import { FinalSemesterRubricView } from './components/FinalSemesterRubricView';
-import { PracticeProjectMatrixView } from './components/PracticeProjectMatrixView';
+const FinalSemesterRubricView = lazy(() => import('./components/FinalSemesterRubricView').then((m) => ({ default: m.FinalSemesterRubricView })));
+const PracticeProjectMatrixView = lazy(() => import('./components/PracticeProjectMatrixView').then((m) => ({ default: m.PracticeProjectMatrixView })));
 import { BackupRestoreModal } from './components/BackupRestoreModal';
 import { 
   loadStoredAppState, 
@@ -61,7 +62,9 @@ import {
   PracticeAgency,
   PsychologyField,
   FinalSemesterRubricConfig,
-  PracticeProjectEvaluation
+  PracticeProjectEvaluation,
+  UiConfigSettings,
+  DEFAULT_UI_CONFIG
 } from './types';
 
 import { 
@@ -118,16 +121,48 @@ export default function App() {
   });
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('grading');
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
+  const [isDesktopSidebarExpanded, setIsDesktopSidebarExpanded] = useState<boolean>(true);
 
   // Load persisted state if exists
   const [savedData] = useState(() => loadStoredAppState());
 
+  const [uiSettings, setUiSettings] = useState<UiConfigSettings>(() => ({
+    ...DEFAULT_UI_CONFIG,
+    ...(savedData?.uiSettings || {})
+  }));
+
   // Teachers and Current Teacher
-  const [teachers, setTeachers] = useState<TeacherUser[]>(savedData?.teachers || INITIAL_TEACHERS);
+  const [teachers, setTeachers] = useState<TeacherUser[]>(() => {
+    const raw = savedData?.teachers || INITIAL_TEACHERS;
+    return raw.map((t) => {
+      if (
+        t.role === 'COORDINADOR' ||
+        t.id === 'tch-2' ||
+        (t.name && t.name.toLowerCase().includes('marco')) ||
+        (t.email && t.email.toLowerCase().includes('marcoesernal'))
+      ) {
+        return {
+          id: 'tch-2',
+          name: t.name && !t.name.toLowerCase().includes('marco') ? t.name : 'Dra. Pamela Santa (Coordinadora)',
+          email: 'pamela.santa88@gmail.com',
+          role: 'COORDINADOR' as const,
+          department: 'Coordinación General de Prácticas y Proyectos (Superadmin)',
+          status: 'ACTIVO' as const,
+          mfaEnabled: true,
+          lastLogin: 'En línea ahora',
+          avatarUrl: t.avatarUrl && !t.avatarUrl.includes('photo-1534528741775-53994a69daeb')
+            ? t.avatarUrl
+            : 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
+          assignedStudentIds: ['std-1', 'std-2', 'std-3', 'std-4', 'std-5', 'std-6', 'std-7', 'std-8', 'std-9', 'std-10', 'std-11', 'std-12']
+        };
+      }
+      return t;
+    });
+  });
   const [currentTeacher, setCurrentTeacher] = useState<TeacherUser>(() => {
     const session = getStoredUserSession();
     if (session) return session;
-    return savedData?.currentTeacher || INITIAL_TEACHERS[0];
+    return savedData?.currentTeacher || INITIAL_TEACHERS[1] || INITIAL_TEACHERS[0];
   });
   
   // Coordinator Master Access Session (allows coordinator to access and supervise all profiles)
@@ -222,7 +257,8 @@ export default function App() {
       auditLogs,
       securitySettings,
       notifications,
-      driveStatus
+      driveStatus,
+      uiSettings
     });
   }, [
     semesters,
@@ -241,7 +277,8 @@ export default function App() {
     auditLogs,
     securitySettings,
     notifications,
-    driveStatus
+    driveStatus,
+    uiSettings
   ]);
 
   // Google Drive Database Synchronization on Mount
@@ -723,6 +760,11 @@ export default function App() {
     const isCoord = user.role === 'COORDINADOR';
     setIsCoordinatorSession(isCoord);
     saveCoordinatorMasterSession(isCoord);
+    if (isCoord) {
+      setTeachers((prev) =>
+        prev.map((t) => (t.role === 'COORDINADOR' || t.id === 'tch-2' ? { ...t, ...user, id: 'tch-2', role: 'COORDINADOR' } : t))
+      );
+    }
     if (user.role === 'ESTUDIANTE') {
       setActiveTab('student_portal');
     } else if (isCoord) {
@@ -815,7 +857,18 @@ export default function App() {
 
   // Return to Coordinator Profile
   const handleResetToCoordinator = () => {
-    const coord = teachers.find((t) => t.role === 'COORDINADOR') || teachers[0];
+    const coord = teachers.find((t) => t.role === 'COORDINADOR' && !t.name.toLowerCase().includes('marco')) || {
+      id: 'tch-2',
+      name: 'Dra. Pamela Santa (Coordinadora)',
+      email: 'pamela.santa88@gmail.com',
+      role: 'COORDINADOR',
+      department: 'Coordinación General de Prácticas y Proyectos (Superadmin)',
+      status: 'ACTIVO',
+      mfaEnabled: true,
+      lastLogin: 'En línea ahora',
+      avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80',
+      assignedStudentIds: ['std-1', 'std-2', 'std-3', 'std-4', 'std-5', 'std-6', 'std-7', 'std-8', 'std-9', 'std-10', 'std-11', 'std-12']
+    };
     setCurrentTeacher(coord);
     saveUserSession(coord);
     setActiveTab('coordinator_hub');
@@ -1150,7 +1203,7 @@ export default function App() {
   }
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-slate-100 flex flex-col font-sans">
+    <div className="h-dvh w-full overflow-hidden bg-slate-100 flex flex-col font-sans">
       {/* Coordinator Supervision Master Banner */}
       {isCoordinatorSession && currentTeacher.role !== 'COORDINADOR' && (
         <CoordinatorAccessBanner
@@ -1178,11 +1231,19 @@ export default function App() {
         activeSemesterCode={activeSemester}
         onOpenSemesterModal={() => setIsSemesterManagerOpen(true)}
         onOpenBackupModal={() => setIsBackupModalOpen(true)}
-        onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
+        uiSettings={uiSettings}
+        onOpenSettings={() => setActiveTab('settings')}
+        onToggleSidebar={() => {
+          if (window.innerWidth >= 1024) {
+            setIsDesktopSidebarExpanded((prev) => !prev);
+          } else {
+            setIsSidebarOpen((prev) => !prev);
+          }
+        }}
         onLogout={handleLogout}
       />
 
-      {/* Superposed Sidebar Drawer (Root level so it layers over Navbar and Banner) */}
+      {/* Superposed Sidebar Drawer (Mobile/Tablet) */}
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -1193,12 +1254,32 @@ export default function App() {
         evaluatedStudentsCount={fullyEvaluatedCount}
         totalStudentsCount={visibleStudents.length}
         currentTeacher={currentTeacher}
+        uiSettings={uiSettings}
       />
 
       {/* Main Workspace Layout */}
       <div className="flex flex-1 min-h-0 overflow-hidden relative">
+        <DesktopSidebarRail
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          expanded={isDesktopSidebarExpanded}
+          onToggleExpanded={() => setIsDesktopSidebarExpanded((prev) => !prev)}
+          pendingEmailsCount={pendingEmailsCount}
+          evaluatedStudentsCount={fullyEvaluatedCount}
+          totalStudentsCount={visibleStudents.length}
+          currentTeacher={currentTeacher}
+          uiSettings={uiSettings}
+        />
         <main className="flex-1 overflow-y-auto p-3 sm:p-5 md:p-6 min-w-0 bg-slate-100 w-full">
           <div className="w-full pb-12">
+            <Suspense
+              fallback={
+                <div className="bg-white rounded-2xl border border-slate-200 p-8 flex items-center justify-center gap-3 text-sm font-medium text-slate-500">
+                  <div className="w-4 h-4 border-2 border-[#007b99] border-t-transparent rounded-full animate-spin" />
+                  <span>Cargando módulo...</span>
+                </div>
+              }
+            >
             {/* Student View (Portal Read-Only) */}
             {activeTab === 'student_portal' && (
               <StudentPortalView
@@ -1358,6 +1439,20 @@ export default function App() {
             onOpenMfaModal={() => setIsMfaModalOpen(true)}
           />
         )}
+
+        {activeTab === 'settings' && (
+          <SettingsView
+            uiSettings={uiSettings}
+            onUpdateUiSettings={setUiSettings}
+            userRole={currentTeacher.role}
+            onOpenBackupModal={() => setIsBackupModalOpen(true)}
+            onOpenSemesterModal={() => setIsSemesterManagerOpen(true)}
+            onOpenMfaModal={() => setIsMfaModalOpen(true)}
+            onOpenDriveModal={() => setIsDriveModalOpen(true)}
+            onNavigateTab={setActiveTab}
+          />
+        )}
+            </Suspense>
           </div>
         </main>
       </div>

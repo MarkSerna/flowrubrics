@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <rect width="1280" height="720" rx="20" fill="#f8fafc"/>
+  <rect x="0" y="0" width="1280" height="64" rx="20" fill="#007b99"/>
+  <rect x="0" y="44" width="1280" height="20" fill="#007b99"/>
+  <text x="40" y="38" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#ffffff">FlowRubrics — Sábana de Calificaciones en Tiempo Real</text>
+  <rect x="830" y="16" width="426" height="32" rx="16" fill="#fef5e6" stroke="#f39200" stroke-width="1.5"/>
+  <text x="1043" y="37" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#d98200">PLACEHOLDER: 02-sabana-calificaciones</text>
+
+  <!-- Table Header -->
+  <rect x="32" y="92" width="1216" height="56" rx="12" fill="#e6f4f7"/>
+  <text x="56" y="126" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#006077">Practicante</text>
+  <text x="360" y="126" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#006077">Ámbito de Práctica</text>
+  <text x="640" y="126" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#006077">Criterio 1</text>
+  <text x="800" y="126" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#006077">Criterio 2</text>
+  <text x="960" y="126" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#006077">Nota Final</text>
+  <text x="1120" y="126" font-family="Inter, sans-serif" font-size="15" font-weight="700" fill="#006077">Estado</text>
+
+  <!-- Rows -->
+  <rect x="32" y="162" width="1216" height="72" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="56" y="204" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#0f172a">Valeria Gómez Ríos</text>
+  <rect x="360" y="182" width="150" height="32" rx="16" fill="#e6f4f7"/>
+  <text x="435" y="203" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#007b99">Organizacional</text>
+  <text x="655" y="204" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#0f172a">4.8</text>
+  <text x="815" y="204" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#0f172a">4.7</text>
+  <text x="975" y="204" font-family="JetBrains Mono, monospace" font-size="18" font-weight="800" fill="#059669">4.75</text>
+  <rect x="1100" y="182" width="120" height="32" rx="16" fill="#ecfdf5"/>
+  <text x="1160" y="203" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#059669">APROBADO</text>
+
+  <rect x="32" y="248" width="1216" height="72" rx="12" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="56" y="290" font-family="Inter, sans-serif" font-size="16" font-weight="600" fill="#0f172a">Sebastián Castro Mejía</text>
+  <rect x="360" y="268" width="150" height="32" rx="16" fill="#fef5e6"/>
+  <text x="435" y="289" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#d98200">Clínica</text>
+  <text x="655" y="290" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#0f172a">4.4</text>
+  <text x="815" y="290" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#0f172a">4.6</text>
+  <text x="975" y="290" font-family="JetBrains Mono, monospace" font-size="18" font-weight="800" fill="#059669">4.50</text>
+  <rect x="1100" y="268" width="120" height="32" rx="16" fill="#ecfdf5"/>
+  <text x="1160" y="289" text-anchor="middle" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#059669">APROBADO</text>
+
+  <!-- Center watermark -->
+  <rect x="310" y="420" width="660" height="110" rx="16" fill="#0f172a" fill-opacity="0.88"/>
+  <text x="640" y="465" text-anchor="middle" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#ffffff">CAPTURA REQUERIDA: Sábana de Calificaciones (GradingSheetView)</text>
+  <text x="640" y="500" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" fill="#f39200">Guardar como: promo-video/assets/02-sabana-calificaciones.png</text>
+</svg>

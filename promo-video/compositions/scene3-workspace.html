@@ -1,0 +1,290 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0f172a;
+      font-family: "Inter", sans-serif;
+    }
+
+    .s3-glow-1 {
+      position: absolute;
+      width: 820px;
+      height: 820px;
+      top: -220px;
+      right: -140px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(0, 123, 153, 0.35) 0%, rgba(0, 123, 153, 0) 70%);
+    }
+
+    .s3-glow-2 {
+      position: absolute;
+      width: 700px;
+      height: 700px;
+      bottom: -240px;
+      left: -120px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(243, 146, 0, 0.2) 0%, rgba(243, 146, 0, 0) 70%);
+    }
+
+    .s3-container {
+      position: absolute;
+      inset: 0;
+      padding: 72px 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .s3-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .s3-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 26px;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .s3-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 58px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+
+    .s3-title span {
+      color: #ffb039;
+    }
+
+    .s3-metrics {
+      display: flex;
+      gap: 20px;
+    }
+
+    .s3-metric-pill {
+      padding: 14px 28px;
+      border-radius: 16px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      text-align: center;
+    }
+
+    .s3-metric-val {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 32px;
+      font-weight: 800;
+      color: #34d399;
+    }
+
+    .s3-metric-lbl {
+      font-size: 28px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .s3-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-top: 20px;
+    }
+
+    .s3-card {
+      background: #1e293b;
+      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      border-radius: 24px;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .s3-card-accent-blue { border-top: 6px solid #38bdf8; }
+    .s3-card-accent-amber { border-top: 6px solid #f39200; }
+    .s3-card-accent-emerald { border-top: 6px solid #10b981; }
+
+    .s3-card-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #7dd3fc;
+    }
+
+    .s3-card-h3 {
+      font-family: "Outfit", sans-serif;
+      font-size: 34px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .s3-card-p {
+      font-size: 28px;
+      line-height: 1.38;
+      color: #cbd5e1;
+    }
+
+    .s3-preview-strip {
+      margin-top: 20px;
+      height: 270px;
+      border-radius: 22px;
+      border: 1.5px solid rgba(56, 189, 248, 0.3);
+      background: #0b1220;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 18px 28px;
+      gap: 32px;
+    }
+
+    .s3-preview-img {
+      height: 100%;
+      width: 440px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      flex-shrink: 0;
+    }
+
+    .s3-preview-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .s3-preview-title {
+      font-family: "Outfit", sans-serif;
+      font-size: 34px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .s3-preview-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .s3-adv-chip {
+      padding: 10px 22px;
+      border-radius: 12px;
+      background: rgba(0, 123, 153, 0.24);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e0f2fe;
+      font-size: 28px;
+      font-weight: 600;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene3" data-width="1920" data-height="1080">
+    <div class="s3-glow-1" data-layout-ignore></div>
+    <div class="s3-glow-2" data-layout-ignore></div>
+
+    <div id="s3-wrap" class="clip s3-container" data-start="0" data-duration="15">
+      <div class="s3-top">
+        <div id="s3-head">
+          <div class="s3-badge">Google Workspace Nativo</div>
+          <h2 class="s3-title">Conectado con tu <span>ecosistema institucional</span></h2>
+        </div>
+        <div id="s3-metrics" class="s3-metrics">
+          <div class="s3-metric-pill">
+            <div class="s3-metric-val">360°</div>
+            <div class="s3-metric-lbl">Trazabilidad</div>
+          </div>
+          <div class="s3-metric-pill">
+            <div class="s3-metric-val">SOC 2</div>
+            <div class="s3-metric-lbl">Auditoría RBAC</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="s3-cards-grid">
+        <div id="s3-c1" class="s3-card s3-card-accent-blue">
+          <div class="s3-card-tag">Google Identity</div>
+          <div class="s3-card-h3">Acceso por Roles</div>
+          <div class="s3-card-p">
+            OAuth 2.0 para Coordinador, Docente y Estudiante sin fugas.
+          </div>
+        </div>
+
+        <div id="s3-c2" class="s3-card s3-card-accent-emerald">
+          <div class="s3-card-tag">Google Drive v3</div>
+          <div class="s3-card-h3">Nube Serverless</div>
+          <div class="s3-card-p">
+            Respaldo automático en JSON y exportación directa .xlsx / PDF.
+          </div>
+        </div>
+
+        <div id="s3-c3" class="s3-card s3-card-accent-amber">
+          <div class="s3-card-tag">Gmail API v1</div>
+          <div class="s3-card-h3">Despacho Oficial</div>
+          <div class="s3-card-p">
+            Envío de boletines PDF adjuntos desde @amigo.edu.co.
+          </div>
+        </div>
+      </div>
+
+      <div id="s3-strip" class="s3-preview-strip">
+        <img id="s3-preview-img" class="s3-preview-img" style="object-fit: contain; background: #0f172a;" src="assets/04-google-workspace-sync.png" alt="Google Workspace Sync" />
+        <div class="s3-preview-copy">
+          <div class="s3-preview-title">Ventajas operativas desde el primer día</div>
+          <div class="s3-preview-list">
+            <div class="s3-adv-chip">Multi-semestre</div>
+            <div class="s3-adv-chip">Clonación de rúbricas</div>
+            <div class="s3-adv-chip">Modo móvil táctil</div>
+            <div class="s3-adv-chip">Cero firmas manuales</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.fromTo("#s3-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0);
+    tl.fromTo("#s3-metrics .s3-metric-pill", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.45, stagger: 0.15, ease: "back.out(1.4)" }, 0.35);
+
+    tl.fromTo(
+      ["#s3-c1", "#s3-c2", "#s3-c3"],
+      { opacity: 0, y: 36 },
+      { opacity: 1, y: 0, duration: 0.55, stagger: 0.35, ease: "power3.out" },
+      1.0
+    );
+
+    tl.fromTo("#s3-strip", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 2.6);
+    tl.fromTo(
+      "#s3-strip .s3-adv-chip",
+      { opacity: 0, x: 18 },
+      { opacity: 1, x: 0, duration: 0.4, stagger: 0.25, ease: "power2.out" },
+      3.4
+    );
+
+    // Movimiento continuo y énfasis secuencial en cada tarjeta (evita dead_stretch)
+    tl.to("#s3-c1", { borderColor: "#38bdf8", y: -8, duration: 0.45, ease: "power2.out" }, 5.5);
+    tl.to("#s3-c1", { borderColor: "rgba(148, 163, 184, 0.22)", y: 0, duration: 0.45, ease: "power2.inOut" }, 7.5);
+    tl.to("#s3-c2", { borderColor: "#10b981", y: -8, duration: 0.45, ease: "power2.out" }, 7.6);
+    tl.to("#s3-c2", { borderColor: "rgba(148, 163, 184, 0.22)", y: 0, duration: 0.45, ease: "power2.inOut" }, 9.8);
+    tl.to("#s3-c3", { borderColor: "#f39200", y: -8, duration: 0.45, ease: "power2.out" }, 9.9);
+    tl.to("#s3-c3", { borderColor: "rgba(148, 163, 184, 0.22)", y: 0, duration: 0.45, ease: "power2.inOut" }, 12.2);
+    tl.fromTo("#s3-preview-img", { scale: 1 }, { scale: 1.05, duration: 10.5, ease: "none" }, 3.2);
+
+    tl.to("#s3-wrap", { opacity: 0, duration: 0.4, ease: "power2.in" }, 14.55);
+
+    window.__timelines = window.__timelines || {};
+    window.__timelines["scene3"] = tl;
+  </script>
+</template>
