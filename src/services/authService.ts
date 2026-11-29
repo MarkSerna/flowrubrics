@@ -20,7 +20,7 @@ export const TEST_PROFILES: Record<'COORDINADOR' | 'DOCENTE' | 'ESTUDIANTE', Tes
   COORDINADOR: {
     id: 'tch-2',
     role: 'COORDINADOR',
-    name: 'Dra. Pamela Santa',
+    name: 'Pamela Santa',
     email: 'pamela.santa88@gmail.com',
     testEmail: 'pamela.santa88@gmail.com',
     title: 'Coordinadora General (Superadmin)',
@@ -33,7 +33,7 @@ export const TEST_PROFILES: Record<'COORDINADOR' | 'DOCENTE' | 'ESTUDIANTE', Tes
   DOCENTE: {
     id: 'tch-1',
     role: 'DOCENTE_EVALUADOR',
-    name: 'Dra. Olga Lucila Guarín Becerra',
+    name: 'Olga Lucila Guarín Becerra',
     email: 'olga.guarin@universidad.edu.co',
     testEmail: 'docente@flowrubrics.app',
     title: 'Docente Evaluadora de Prácticas',
@@ -96,7 +96,7 @@ export function getStoredUserSession(): TeacherUser | null {
         const sanitizedUser: TeacherUser = {
           ...user,
           id: 'tch-2',
-          name: user.name && !user.name.toLowerCase().includes('marco') ? user.name : 'Dra. Pamela Santa (Coordinadora)',
+          name: (user.name && !user.name.toLowerCase().includes('marco') ? user.name : 'Pamela Santa (Coordinadora)').replace(/^(Dra?\.?|Mg\.?|Mgs\.?|Esp\.?|Ph\.?D\.?|Lic\.?|Soc\.?)\s+/i, ''),
           email: 'pamela.santa88@gmail.com',
           role: 'COORDINADOR',
           avatarUrl: user.avatarUrl && !user.avatarUrl.includes('photo-1534528741775-53994a69daeb')
@@ -106,7 +106,10 @@ export function getStoredUserSession(): TeacherUser | null {
         localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(sanitizedUser));
         return sanitizedUser;
       }
-      return user;
+      return {
+        ...user,
+        name: user.name ? user.name.replace(/^(Dra?\.?|Mg\.?|Mgs\.?|Esp\.?|Ph\.?D\.?|Lic\.?|Soc\.?)\s+/i, '') : user.name
+      };
     }
   } catch (err) {
     console.warn('[AuthService] Error parsing stored session:', err);
@@ -197,7 +200,7 @@ export function findUserByCredentials(emailOrKeyword: string): TeacherUser | nul
     const userEmail = query.includes('@') ? query : 'pamela.santa88@gmail.com';
     
     // User's customized display name
-    let userName = 'Dra. Pamela Santa (Coordinadora)';
+    let userName = 'Pamela Santa (Coordinadora)';
     if (query !== 'pamela.santa88@gmail.com' && query !== 'pamela' && query.includes('@')) {
       const namePart = query.split('@')[0].replace(/[._-]/g, ' ');
       const capitalized = namePart.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');

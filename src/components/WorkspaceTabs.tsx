@@ -18,6 +18,7 @@ export type WorkspaceTab =
   | 'final_rubric'
   | 'rubric_editor' 
   | 'group_stats' 
+  | 'learning_outcomes'
   | 'email_reports' 
   | 'teachers_admin' 
   | 'security_soc2'

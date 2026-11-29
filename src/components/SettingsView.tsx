@@ -179,6 +179,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             disabled={!isAdmin}
           />
           <ToggleRow
+            id="cfg-learning-outcomes"
+            label="Medición de Resultados de Aprendizaje (RA)"
+            description="Dashboard analítico consolidado de Proyecto de Práctica e Informe Final."
+            checked={uiSettings.showLearningOutcomes !== false}
+            onChange={(val) => updateField('showLearningOutcomes', val)}
+            disabled={!isAdmin}
+          />
+          <ToggleRow
             id="cfg-group-stats"
             label="Analítica y Resultado Grupal"
             description="Gráficas de distribución por ámbitos y promedios de cohorte."

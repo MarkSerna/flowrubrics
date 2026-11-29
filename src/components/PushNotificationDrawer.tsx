@@ -9,7 +9,8 @@ import {
   Sparkles, 
   Settings2,
   Trash2,
-  BellRing
+  BellRing,
+  AlertTriangle
 } from 'lucide-react';
 import { PushNotification } from '../types';
 
@@ -155,35 +156,47 @@ export const PushNotificationDrawer: React.FC<PushNotificationDrawerProps> = ({
                   </p>
                 </div>
               ) : (
-                notifications.map((n) => (
-                  <div
-                    key={n.id}
-                    className={`p-3.5 rounded-xl border text-xs transition-all ${
-                      n.read
-                        ? 'bg-slate-50/70 border-slate-200 text-slate-600'
-                        : n.type === 'SECURITY'
-                        ? 'bg-rose-50/60 border-rose-200 text-rose-950 font-medium shadow-xs'
-                        : 'bg-emerald-50/50 border-emerald-200 text-slate-800 font-medium shadow-xs'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2 mb-1">
-                      <div className="flex items-center gap-1.5 font-bold">
-                        {n.type === 'SECURITY' ? (
-                          <ShieldAlert className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                        ) : n.type === 'REMINDER' ? (
-                          <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                        ) : (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        )}
-                        <span>{n.title}</span>
+                notifications.map((n) => {
+                  const isHighPriority = n.priority === 'HIGH';
+                  return (
+                    <div
+                      key={n.id}
+                      className={`p-3.5 rounded-xl border text-xs transition-all ${
+                        isHighPriority
+                          ? 'bg-rose-50/85 border-rose-300 border-l-4 border-l-rose-600 text-rose-950 font-medium shadow-xs'
+                          : n.read
+                          ? 'bg-slate-50/70 border-slate-200 text-slate-600'
+                          : n.type === 'SECURITY'
+                          ? 'bg-rose-50/60 border-rose-200 text-rose-950 font-medium shadow-xs'
+                          : 'bg-emerald-50/50 border-emerald-200 text-slate-800 font-medium shadow-xs'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2 mb-1.5">
+                        <div className="flex items-center gap-1.5 font-bold flex-wrap">
+                          {isHighPriority ? (
+                            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                          ) : n.type === 'SECURITY' ? (
+                            <ShieldAlert className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                          ) : n.type === 'REMINDER' ? (
+                            <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          ) : (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          )}
+                          <span>{n.title}</span>
+                          {isHighPriority && (
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-600 text-white font-extrabold uppercase tracking-wider">
+                              Prioridad Alta
+                            </span>
+                          )}
+                        </div>
+                        <span className="text-[10px] text-slate-400 shrink-0">{n.timestamp}</span>
                       </div>
-                      <span className="text-[10px] text-slate-400 shrink-0">{n.timestamp}</span>
+                      <p className="text-slate-700 text-[11px] leading-relaxed pl-5">
+                        {n.body}
+                      </p>
                     </div>
-                    <p className="text-slate-600 text-[11px] leading-relaxed pl-5">
-                      {n.body}
-                    </p>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </motion.div>

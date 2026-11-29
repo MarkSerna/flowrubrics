@@ -20,6 +20,7 @@ import {
 import { Student, TeacherUser, PracticeAgency } from '../types';
 import { parseBulkDataFromFile, ParsedBulkEntityResult } from '../utils/fileImportParsers';
 import { getPsychologyFieldInfo } from '../data/rubricData';
+import { validateInstitutionalEmail } from '../utils/studentValidation';
 
 interface BulkEntityImportModalProps {
   isOpen: boolean;
@@ -105,9 +106,17 @@ export const BulkEntityImportModal: React.FC<BulkEntityImportModalProps> = ({
 
   const handleConfirm = () => {
     if (!parsedData) return;
+    const validStudents = parsedData.students.filter((s) => validateInstitutionalEmail(s.email).valid);
+    const invalidStudents = parsedData.students.filter((s) => !validateInstitutionalEmail(s.email).valid);
+    if (invalidStudents.length > 0 && validStudents.length === 0 && parsedData.teachers.length === 0 && parsedData.agencies.length === 0) {
+      setParseError(
+        `Se bloquearon ${invalidStudents.length} estudiante(s) porque tienen correos personales o no institucionales (solo se admiten dominios .edu.co / .edu).`
+      );
+      return;
+    }
     onConfirmBulkImport({
       teachers: parsedData.teachers,
-      students: parsedData.students,
+      students: validStudents,
       agencies: parsedData.agencies
     });
     handleReset();

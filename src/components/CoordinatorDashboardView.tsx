@@ -433,7 +433,7 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
                       </td>
                       <td className="p-3">
                         <span className="font-semibold text-slate-700 block truncate max-w-[170px]">
-                          {teacher ? teacher.name : (s.supervisor || 'Dra. Olga Lucila Guarín')}
+                          {teacher ? teacher.name : (s.supervisor || 'Olga Lucila Guarín')}
                         </span>
                         <span className="text-[10px] text-[#848585]">Supervisión</span>
                       </td>

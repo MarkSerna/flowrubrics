@@ -18,6 +18,7 @@ import { Student, StudentGrade, RubricCriterion, TeacherUser } from '../types';
 import { calculateStudentResult } from '../utils/gradeCalculations';
 import { generateStudentReportPDF, generateStudentReportPDFBlob } from '../utils/pdfGenerator';
 import { getStoredGoogleConfig, sendGmailMessage } from '../services/googleWorkspace';
+import { validateInstitutionalEmail } from '../utils/studentValidation';
 
 interface SendRubricEmailModalProps {
   student: Student;
@@ -90,8 +91,9 @@ ${buildEmailBodyText()}`;
 
   const handleSend = async () => {
     const trimmedEmail = studentEmail.trim();
-    if (!trimmedEmail || !trimmedEmail.includes('@') || !trimmedEmail.includes('.')) {
-      setEmailError('Ingrese un correo institucional válido del estudiante.');
+    const emailCheck = validateInstitutionalEmail(trimmedEmail);
+    if (!emailCheck.valid) {
+      setEmailError(emailCheck.message || 'Ingrese un correo institucional válido del estudiante.');
       return;
     }
 

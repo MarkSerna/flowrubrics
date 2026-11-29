@@ -14,6 +14,7 @@ import {
 import { StudentEvaluationModal } from './components/StudentEvaluationModal';
 const RubricEditorView = lazy(() => import('./components/RubricEditorView').then((m) => ({ default: m.RubricEditorView })));
 const GroupStatisticsView = lazy(() => import('./components/GroupStatisticsView').then((m) => ({ default: m.GroupStatisticsView })));
+const LearningOutcomesView = lazy(() => import('./components/LearningOutcomesView').then((m) => ({ default: m.LearningOutcomesView })));
 const EmailReportsView = lazy(() => import('./components/EmailReportsView').then((m) => ({ default: m.EmailReportsView })));
 const TeachersAdminView = lazy(() => import('./components/TeachersAdminView').then((m) => ({ default: m.TeachersAdminView })));
 const SecuritySOC2View = lazy(() => import('./components/SecuritySOC2View').then((m) => ({ default: m.SecuritySOC2View })));
@@ -83,6 +84,7 @@ import {
 } from './data/rubricData';
 
 import { calculateStudentResult, getScaleLevelById } from './utils/gradeCalculations';
+import { validateInstitutionalEmail } from './utils/studentValidation';
 
 const INITIAL_SEMESTERS: AcademicSemester[] = [
   {
@@ -143,7 +145,7 @@ export default function App() {
       ) {
         return {
           id: 'tch-2',
-          name: t.name && !t.name.toLowerCase().includes('marco') ? t.name : 'Dra. Pamela Santa (Coordinadora)',
+          name: t.name && !t.name.toLowerCase().includes('marco') ? t.name : 'Pamela Santa (Coordinadora)',
           email: 'pamela.santa88@gmail.com',
           role: 'COORDINADOR' as const,
           department: 'Coordinación General de Prácticas y Proyectos (Superadmin)',
@@ -229,6 +231,59 @@ export default function App() {
     savedData?.notifications || INITIAL_NOTIFICATIONS
   );
   const [liveToast, setLiveToast] = useState<PushNotification | null>(null);
+
+  // Verificar vencimiento de convenios de agencias (<= 45 días) — exclusivo para Coordinación
+  useEffect(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const expiryAlerts: PushNotification[] = [];
+    agencies.forEach((ag) => {
+      if (!ag.agreementEndDate) return;
+      const end = new Date(`${ag.agreementEndDate}T00:00:00`);
+      const diffDays = Math.ceil((end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays <= 45) {
+        const statusText =
+          diffDays < 0
+            ? `venció hace ${Math.abs(diffDays)} día(s) (${ag.agreementEndDate})`
+            : diffDays === 0
+            ? `vence hoy (${ag.agreementEndDate})`
+            : `vence en ${diffDays} día(s) (${ag.agreementEndDate})`;
+        expiryAlerts.push({
+          id: `agreement-expiry-${ag.id}`,
+          title: `Renovación de convenio: ${ag.name}`,
+          body: `El convenio con ${ag.name} ${statusText}. Requiere gestión urgente de renovación por parte de Coordinación de Prácticas.`,
+          timestamp: 'Alerta Convenio',
+          type: 'DEADLINE',
+          read: false,
+          priority: 'HIGH',
+          targetRoles: ['COORDINADOR'],
+          agencyId: ag.id
+        });
+      }
+    });
+
+    setNotifications((prev) => {
+      const nonExpiry = prev.filter((n) => !n.id.startsWith('agreement-expiry-'));
+      const mergedExpiry = expiryAlerts.map((alert) => {
+        const existing = prev.find((p) => p.id === alert.id);
+        return existing ? { ...alert, read: existing.read } : alert;
+      });
+      const next = [...mergedExpiry, ...nonExpiry];
+      const sameLength = next.length === prev.length;
+      const sameIdsAndBodies =
+        sameLength &&
+        next.every((item, i) => item.id === prev[i]?.id && item.body === prev[i]?.body && item.read === prev[i]?.read);
+      return sameIdsAndBodies ? prev : next;
+    });
+  }, [agencies]);
+
+  // Filtrado estricto de notificaciones por rol (RBAC)
+  const visibleNotifications = useMemo(() => {
+    return notifications.filter(
+      (n) => !n.targetRoles || n.targetRoles.includes(currentTeacher.role)
+    );
+  }, [notifications, currentTeacher.role]);
 
   // Modals state
   const [selectedStudentForModal, setSelectedStudentForModal] = useState<Student | null>(null);
@@ -589,6 +644,13 @@ export default function App() {
   // Handler to update student institutional email
   const handleUpdateStudentEmail = (studentId: string, newEmail: string) => {
     const trimmed = newEmail.trim();
+    const emailCheck = validateInstitutionalEmail(trimmed);
+    if (!emailCheck.valid) {
+      toast.error('Correo no permitido', {
+        description: emailCheck.message
+      });
+      return;
+    }
     setStudents((prev) =>
       prev.map((s) => (s.id === studentId ? { ...s, email: trimmed } : s))
     );
@@ -600,6 +662,82 @@ export default function App() {
       'CALIFICACION',
       `Docente ${currentTeacher.name} actualizó el correo institucional de estudiante con ID ${studentId} a ${trimmed}.`
     );
+  };
+
+  const handleAddStudent = (newStudentData: Omit<Student, 'id'>): boolean => {
+    const emailCheck = validateInstitutionalEmail(newStudentData.email);
+    if (!emailCheck.valid) {
+      toast.error('Correo institucional requerido', { description: emailCheck.message });
+      return false;
+    }
+    if (newStudentData.isDeferred && !(newStudentData.deferralReason || '').trim()) {
+      toast.error('Causa de aplazamiento requerida', {
+        description: 'Debe especificar el motivo del aplazamiento.'
+      });
+      return false;
+    }
+    const created: Student = {
+      ...newStudentData,
+      id: `std-${Date.now()}`
+    };
+    setStudents((prev) => [...prev, created]);
+    if (created.assignedTeacherId) {
+      setTeachers((prev) =>
+        prev.map((t) =>
+          t.id === created.assignedTeacherId
+            ? { ...t, assignedStudentIds: Array.from(new Set([...(t.assignedStudentIds || []), created.id])) }
+            : t
+        )
+      );
+    }
+    addAuditLog(
+      'REGISTRO_ESTUDIANTE',
+      'ACCESO',
+      `Coordinación registró al practicante ${created.name} (${created.email}) en ${created.practiceLevel || 'NIVEL_1'}.`
+    );
+    toast.success('Estudiante registrado', { description: `${created.name} fue añadido al directorio.` });
+    return true;
+  };
+
+  const handleUpdateStudent = (studentId: string, updates: Partial<Student>): boolean => {
+    if (updates.email !== undefined) {
+      const emailCheck = validateInstitutionalEmail(updates.email);
+      if (!emailCheck.valid) {
+        toast.error('Correo institucional requerido', { description: emailCheck.message });
+        return false;
+      }
+    }
+    if (updates.isDeferred && !(updates.deferralReason || '').trim()) {
+      toast.error('Causa de aplazamiento requerida', {
+        description: 'Debe especificar el motivo del aplazamiento.'
+      });
+      return false;
+    }
+
+    setStudents((prev) =>
+      prev.map((s) => (s.id === studentId ? { ...s, ...updates } : s))
+    );
+
+    if (updates.assignedTeacherId) {
+      const targetTeacherId = updates.assignedTeacherId;
+      setTeachers((prev) =>
+        prev.map((t) => {
+          const currentAssigned = t.assignedStudentIds || [];
+          if (t.id === targetTeacherId) {
+            return { ...t, assignedStudentIds: Array.from(new Set([...currentAssigned, studentId])) };
+          }
+          return { ...t, assignedStudentIds: currentAssigned.filter((id) => id !== studentId) };
+        })
+      );
+    }
+
+    addAuditLog(
+      'ACTUALIZACION_FICHA_ESTUDIANTE',
+      'ACCESO',
+      `Coordinación actualizó la ficha de caracterización del estudiante ID ${studentId}.`
+    );
+    toast.success('Ficha actualizada', { description: 'Los datos de caracterización se guardaron correctamente.' });
+    return true;
   };
 
   // Teacher management handlers
@@ -859,7 +997,7 @@ export default function App() {
   const handleResetToCoordinator = () => {
     const coord = teachers.find((t) => t.role === 'COORDINADOR' && !t.name.toLowerCase().includes('marco')) || {
       id: 'tch-2',
-      name: 'Dra. Pamela Santa (Coordinadora)',
+      name: 'Pamela Santa (Coordinadora)',
       email: 'pamela.santa88@gmail.com',
       role: 'COORDINADOR',
       department: 'Coordinación General de Prácticas y Proyectos (Superadmin)',
@@ -1099,11 +1237,18 @@ export default function App() {
       });
     }
 
-    // 3. Create and track ALL students present in the document
+    // 3. Create and track ALL students present in the document (enforcing institutional email)
     if (data.students.length > 0) {
+      const validStudents = data.students.filter((s) => validateInstitutionalEmail(s.email).valid);
+      const rejectedCount = data.students.length - validStudents.length;
+      if (rejectedCount > 0) {
+        toast.warning('Correos no institucionales omitidos', {
+          description: `Se omitieron ${rejectedCount} estudiante(s) con correo personal o no institucional.`
+        });
+      }
       setStudents((prev) => {
         const studentMap = new Map(prev.map((s) => [s.code, s]));
-        data.students.forEach((importedStu) => {
+        validStudents.forEach((importedStu) => {
           const existing = studentMap.get(importedStu.code);
           if (existing) {
             studentMap.set(importedStu.code, {
@@ -1222,7 +1367,7 @@ export default function App() {
         teachers={teachers}
         driveStatus={driveStatus}
         onSyncDrive={handleTriggerSync}
-        notifications={notifications}
+        notifications={visibleNotifications}
         onOpenNotifications={() => setIsNotificationDrawerOpen(true)}
         onOpenMfaModal={() => setIsMfaModalOpen(true)}
         onOpenSemesterReport={() => setIsSemesterModalOpen(true)}
@@ -1271,7 +1416,7 @@ export default function App() {
           uiSettings={uiSettings}
         />
         <main className="flex-1 overflow-y-auto p-3 sm:p-5 md:p-6 min-w-0 bg-slate-100 w-full">
-          <div className="w-full pb-12">
+          <div className={`w-full ${activeTab === 'teachers_admin' ? 'pb-0' : 'pb-12'}`}>
             <Suspense
               fallback={
                 <div className="bg-white rounded-2xl border border-slate-200 p-8 flex items-center justify-center gap-3 text-sm font-medium text-slate-500">
@@ -1368,6 +1513,18 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'learning_outcomes' && (
+          <LearningOutcomesView
+            students={visibleStudents}
+            practiceRubrics={practiceRubrics}
+            grades={grades}
+            teachers={teachers}
+            agencies={agencies}
+            availableSemesters={semesters.map((s) => s.code)}
+            activeSemester={activeSemester}
+          />
+        )}
+
         {activeTab === 'email_reports' && (
           <EmailReportsView
             students={visibleStudents}
@@ -1421,6 +1578,9 @@ export default function App() {
             onAddAuditLog={addAuditLog}
             onUpdateStudentAssignment={handleUpdateStudentAssignment}
             onUpdateStudentAgency={handleUpdateStudentAgency}
+            onAddStudent={handleAddStudent}
+            onUpdateStudent={handleUpdateStudent}
+            userRole={currentTeacher.role}
             activeSemester={activeSemester}
             availableSemesters={semesters.map((s) => s.code)}
             onBulkImportCohorte={handleBulkImportCohorte}
@@ -1523,7 +1683,7 @@ export default function App() {
 
       {/* Push Notifications Drawer */}
       <PushNotificationDrawer
-        notifications={notifications}
+        notifications={visibleNotifications}
         isOpen={isNotificationDrawerOpen}
         onClose={() => setIsNotificationDrawerOpen(false)}
         onMarkAllAsRead={() =>

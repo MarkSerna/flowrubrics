@@ -19,6 +19,7 @@ import {
   PracticeProjectEvaluation,
   UiConfigSettings
 } from '../types';
+import { INITIAL_AGENCIES } from '../data/rubricData';
 
 export const FLOWRUBRICS_STORAGE_KEY = 'FLOWRUBRICS_DATA_V1';
 export const STORAGE_VERSION = 1;
@@ -56,6 +57,13 @@ export interface BackupPackage {
 }
 
 /**
+ * Elimina títulos académicos (Dra., Dr., Mg., Esp., PhD., Lic., Soc.) de nombres de docentes.
+ */
+export function stripAcademicTitle(name: string): string {
+  return name.replace(/^(Dra?\.?|Mg\.?|Mgs\.?|Esp\.?|Ph\.?D\.?|Lic\.?|Soc\.?)\s+/i, '').trim();
+}
+
+/**
  * Sanitiza cualquier rastro de sesiones o usuarios legados anteriores en los datos persistidos.
  */
 export function sanitizeStoredAppState(state: Partial<FlowRubricsAppState>): Partial<FlowRubricsAppState> {
@@ -65,7 +73,7 @@ export function sanitizeStoredAppState(state: Partial<FlowRubricsAppState>): Par
       if (t.role === 'COORDINADOR' || t.id === 'tch-2' || (t.email && t.email.toLowerCase().includes('marcoesernal')) || (t.name && t.name.toLowerCase().includes('marco'))) {
         return {
           id: 'tch-2',
-          name: t.name && !t.name.toLowerCase().includes('marco') ? t.name : 'Dra. Pamela Santa (Coordinadora)',
+          name: stripAcademicTitle(t.name && !t.name.toLowerCase().includes('marco') ? t.name : 'Pamela Santa (Coordinadora)'),
           email: 'pamela.santa88@gmail.com',
           role: 'COORDINADOR' as const,
           department: 'Coordinación General de Prácticas y Proyectos (Superadmin)',
@@ -78,7 +86,10 @@ export function sanitizeStoredAppState(state: Partial<FlowRubricsAppState>): Par
           assignedStudentIds: ['std-1', 'std-2', 'std-3', 'std-4', 'std-5', 'std-6', 'std-7', 'std-8', 'std-9', 'std-10', 'std-11', 'std-12']
         };
       }
-      return t;
+      return {
+        ...t,
+        name: stripAcademicTitle(t.name)
+      };
     });
   }
   if (state.currentTeacher) {
@@ -87,13 +98,36 @@ export function sanitizeStoredAppState(state: Partial<FlowRubricsAppState>): Par
       state.currentTeacher = {
         ...ct,
         id: 'tch-2',
-        name: ct.name && !ct.name.toLowerCase().includes('marco') ? ct.name : 'Dra. Pamela Santa (Coordinadora)',
+        name: stripAcademicTitle(ct.name && !ct.name.toLowerCase().includes('marco') ? ct.name : 'Pamela Santa (Coordinadora)'),
         email: 'pamela.santa88@gmail.com',
         avatarUrl: ct.avatarUrl && !ct.avatarUrl.includes('photo-1534528741775-53994a69daeb')
           ? ct.avatarUrl
           : 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150&auto=format&fit=crop&q=80'
       };
+    } else {
+      state.currentTeacher = {
+        ...ct,
+        name: stripAcademicTitle(ct.name)
+      };
     }
+  }
+  if (state.students) {
+    state.students = state.students.map((s, idx) => {
+      const fallbackDoc = s.docNumber || s.documentNumber || `${1037648201 + idx * 137}`;
+      return {
+        ...s,
+        docType: s.docType || 'CC',
+        docNumber: fallbackDoc,
+        phone: s.phone || `+57 300 412 ${String(1020 + idx * 31).slice(0, 4)}`,
+        eps: s.eps || (idx % 3 === 0 ? 'Sura EPS' : idx % 3 === 1 ? 'Sanitas EPS' : 'Nueva EPS'),
+        arl: s.arl || (idx % 2 === 0 ? 'ARL Sura' : 'ARL Positiva'),
+        practiceLevel: s.practiceLevel || (idx % 2 === 0 ? 'NIVEL_1' : 'NIVEL_2'),
+        advancesToLevel2: s.advancesToLevel2 ?? (idx % 4 === 0),
+        isDeferred: s.isDeferred ?? false,
+        deferralReason: s.deferralReason || '',
+        supervisor: s.supervisor ? stripAcademicTitle(s.supervisor) : s.supervisor
+      };
+    });
   }
   if (state.auditLogs) {
     state.auditLogs = state.auditLogs.map((l) => {
@@ -105,6 +139,20 @@ export function sanitizeStoredAppState(state: Partial<FlowRubricsAppState>): Par
         };
       }
       return l;
+    });
+  }
+  if (state.agencies) {
+    state.agencies = state.agencies.map((ag) => {
+      if (ag.agreementEndDate && ag.agreementSignedDate) return ag;
+      const seed = INITIAL_AGENCIES.find((s) => s.id === ag.id);
+      if (!seed) return ag;
+      return {
+        ...ag,
+        agreementSignedDate: ag.agreementSignedDate ?? seed.agreementSignedDate,
+        agreementEndDate: ag.agreementEndDate ?? seed.agreementEndDate,
+        hasSignedDocument: ag.hasSignedDocument ?? seed.hasSignedDocument,
+        agreementDocumentName: ag.agreementDocumentName ?? seed.agreementDocumentName
+      };
     });
   }
   return state;

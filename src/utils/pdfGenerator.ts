@@ -7,7 +7,7 @@ export function generateStudentReportPDF(
   student: Student,
   gradeEntry: StudentGrade | undefined,
   criteria: RubricCriterion[],
-  evaluatorName = 'Dra. Olga Lucila Guarín Becerra'
+  evaluatorName = 'Olga Lucila Guarín Becerra'
 ): jsPDF {
   const result = calculateStudentResult(student, gradeEntry, criteria);
   const doc = new jsPDF({
@@ -221,7 +221,7 @@ export function generateConsolidatedMatrixPDF(
   grades: Record<string, StudentGrade>,
   criteria: RubricCriterion[],
   academicTerm = '2026-2',
-  evaluatorName = 'Dra. Olga Lucila Guarín Becerra'
+  evaluatorName = 'Olga Lucila Guarín Becerra'
 ): jsPDF {
   const stats = computeGroupStats(students, grades, criteria);
   const doc = new jsPDF({
@@ -903,7 +903,7 @@ export function generateFinalSemesterReportPDF(
   finalRubricConfig: FinalSemesterRubricConfig,
   allRubrics: PracticeRubric[],
   gradeEntry?: StudentGrade,
-  evaluatorName = 'Dra. Olga Lucila Guarín Becerra',
+  evaluatorName = 'Olga Lucila Guarín Becerra',
   customTransversalEvaluations?: any,
   customFinalComments?: string
 ): jsPDF {
@@ -1201,7 +1201,7 @@ export function generateStudentReportPDFBlob(
   student: Student,
   gradeEntry: StudentGrade | undefined,
   criteria: RubricCriterion[],
-  evaluatorName = 'Dra. Olga Lucila Guarín Becerra'
+  evaluatorName = 'Olga Lucila Guarín Becerra'
 ): Blob {
   const doc = generateStudentReportPDF(student, gradeEntry, criteria, evaluatorName);
   return doc.output('blob');

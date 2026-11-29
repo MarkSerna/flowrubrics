@@ -138,7 +138,7 @@ function buildSidebarNavItems(
       },
       {
         id: 'teachers_admin',
-        label: 'Docentes y Agencias',
+        label: 'Gestión de Cohorte',
         icon: Building2,
         badge: showBadges ? `${totalStudentsCount}` : undefined,
         category: 'Gestión'
@@ -152,6 +152,16 @@ function buildSidebarNavItems(
         icon: Mail,
         badge: showBadges && pendingEmailsCount > 0 ? `${pendingEmailsCount}` : undefined,
         badgeColor: 'bg-[#f39200] text-slate-950',
+        category: 'Gestión'
+      });
+    }
+    if (uiSettings.showLearningOutcomes !== false) {
+      items.push({
+        id: 'learning_outcomes',
+        label: 'Resultados de Aprendizaje',
+        icon: GraduationCap,
+        badge: showBadges ? 'RA' : undefined,
+        badgeColor: 'bg-[#e6f3f7] text-[#007b99] border border-[#007b99]/30',
         category: 'Gestión'
       });
     }
@@ -210,6 +220,16 @@ function buildSidebarNavItems(
       icon: Mail,
       badge: showBadges && pendingEmailsCount > 0 ? `${pendingEmailsCount}` : undefined,
       badgeColor: 'bg-[#f39200] text-slate-950',
+      category: 'Herramientas'
+    });
+  }
+  if (uiSettings.showLearningOutcomes !== false) {
+    items.push({
+      id: 'learning_outcomes',
+      label: 'Resultados de Aprendizaje',
+      icon: GraduationCap,
+      badge: showBadges ? 'RA' : undefined,
+      badgeColor: 'bg-[#e6f3f7] text-[#007b99] border border-[#007b99]/30',
       category: 'Herramientas'
     });
   }

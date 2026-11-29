@@ -150,7 +150,7 @@ export async function requestGoogleLogin(
     console.info('[GoogleWorkspace] Operating in Mock/Demo Mode (No valid Client ID configured).');
     const mockEmail = userPrompt.includes('@') ? userPrompt : 'pamela.santa88@gmail.com';
     const mockDomain = mockEmail.split('@')[1] || 'gmail.com';
-    let mockName = 'Dra. Pamela Santa (Coordinadora)';
+    let mockName = 'Pamela Santa (Coordinadora)';
     if (userPrompt && userPrompt !== 'pamela.santa88@gmail.com' && userPrompt.includes('@')) {
       const namePart = userPrompt.split('@')[0].replace(/[._-]/g, ' ');
       mockName = namePart.charAt(0).toUpperCase() + namePart.slice(1) + ' (Administradora)';
@@ -190,7 +190,7 @@ export async function requestGoogleLogin(
             const mockEmail = userPrompt.includes('@') ? userPrompt : 'pamela.santa88@gmail.com';
             const mockDomain = mockEmail.split('@')[1] || 'gmail.com';
             const fallbackAccount: GoogleWorkspaceAccount = {
-              name: 'Dra. Pamela Santa (Coordinadora)',
+              name: 'Pamela Santa (Coordinadora)',
               email: mockEmail,
               avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80',
               domain: mockDomain,
@@ -241,7 +241,7 @@ export async function requestGoogleLogin(
             console.error('[GoogleWorkspace] UserInfo fetch error:', fetchErr);
             // Fallback account info
             const fallbackAccount: GoogleWorkspaceAccount = {
-              name: 'Dra. Pamela Santa (Coordinadora)',
+              name: 'Pamela Santa (Coordinadora)',
               email: userPrompt.includes('@') ? userPrompt : 'pamela.santa88@gmail.com',
               avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80'
             };
@@ -258,7 +258,7 @@ export async function requestGoogleLogin(
         error_callback: (err: any) => {
           console.warn('[GoogleWorkspace] GIS error callback:', err);
           const fallbackAccount: GoogleWorkspaceAccount = {
-            name: 'Dra. Pamela Santa (Coordinadora)',
+            name: 'Pamela Santa (Coordinadora)',
             email: userPrompt.includes('@') ? userPrompt : 'pamela.santa88@gmail.com',
             avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100&auto=format&fit=crop&q=80'
           };

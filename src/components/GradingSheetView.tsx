@@ -64,7 +64,7 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
   onUpdateGrade,
   onOpenStudentModal,
   onAddAuditLog,
-  currentEvaluatorName = 'Dra. Olga Lucila Guarín Becerra',
+  currentEvaluatorName = 'Olga Lucila Guarín Becerra',
   currentTeacher,
   userRole = 'DOCENTE_EVALUADOR',
   onSendStudentEmail,

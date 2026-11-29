@@ -206,7 +206,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <Bell className="w-4 h-4 text-[#848585]" />
             {unreadNotifications > 0 && (
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#f39200] rounded-full ring-2 ring-white"></span>
+              <span
+                className={`absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full ring-2 ring-white text-[10px] font-extrabold text-white flex items-center justify-center ${
+                  notifications.some((n) => !n.read && n.priority === 'HIGH')
+                    ? 'bg-rose-600 animate-pulse'
+                    : 'bg-[#f39200] text-slate-950'
+                }`}
+              >
+                {unreadNotifications}
+              </span>
             )}
           </button>
 
@@ -294,7 +302,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         {(() => {
                           const coordUser = teachers.find((t) => t.role === 'COORDINADOR' && !t.name.toLowerCase().includes('marco')) || {
                             id: 'tch-2',
-                            name: 'Dra. Pamela Santa (Coordinadora)',
+                            name: 'Pamela Santa (Coordinadora)',
                             email: 'pamela.santa88@gmail.com',
                             role: 'COORDINADOR',
                             department: 'Coordinación General de Prácticas y Proyectos (Superadmin)',

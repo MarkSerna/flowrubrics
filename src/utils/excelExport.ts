@@ -20,7 +20,7 @@ export function exportToExcel(
 ): void {
   const {
     academicTerm = '2026-2',
-    evaluatorName = 'Dra. Olga Lucila Guarín Becerra',
+    evaluatorName = 'Olga Lucila Guarín Becerra',
     rubricTitle = 'Rúbrica de Prácticas'
   } = options;
 
@@ -166,7 +166,7 @@ export function generateExcelWorkbookBlob(
 ): Blob {
   const {
     academicTerm = '2026-2',
-    evaluatorName = 'Dra. Olga Lucila Guarín Becerra',
+    evaluatorName = 'Olga Lucila Guarín Becerra',
     rubricTitle = 'Rúbrica de Prácticas'
   } = options;
 
@@ -317,7 +317,7 @@ export function exportFinalSemesterRubricToExcel(
 ): void {
   const {
     academicTerm = finalRubricConfig.semester || '2026-2',
-    evaluatorName = 'Dra. Olga Lucila Guarín Becerra'
+    evaluatorName = 'Olga Lucila Guarín Becerra'
   } = options;
 
   const wb = XLSX.utils.book_new();
@@ -1029,4 +1029,110 @@ export function exportSemesterProjectsConsolidatedToExcel(
 
   const fileName = `Consolidado_Proyectos_y_Sociodemografia_${semester}_${new Date().toISOString().slice(0, 10)}.xlsx`;
   XLSX.writeFile(wb, fileName);
+}
+
+/**
+ * Descarga plantilla Excel (.xlsx) para carga masiva de Estudiantes y Ficha de Caracterización.
+ */
+export function downloadStudentsImportTemplate(): void {
+  const wb = XLSX.utils.book_new();
+  const rows = [
+    [
+      'Nombres',
+      'Apellidos',
+      'Tipo_Documento',
+      'Numero_Documento',
+      'Telefono',
+      'Correo_Institucional',
+      'EPS',
+      'ARL',
+      'Agencia_Practica',
+      'Ambito_Psicologia',
+      'Asesor_Asignado',
+      'Nivel_Practica',
+      'Avanza_Nivel_2',
+      'Aplaza_Practica',
+      'Causa_Aplazamiento'
+    ],
+    [
+      'Andrea Valentina',
+      'Morales Castro',
+      'CC',
+      '1037648201',
+      '+57 300 412 1020',
+      'andrea.morales@amigo.edu.co',
+      'Sura EPS',
+      'ARL Sura',
+      'Hospital San Vicente Fundación - Área Clínica',
+      'Clínica',
+      'Olga Lucila Guarín Becerra',
+      'Nivel 1',
+      'SI',
+      'NO',
+      ''
+    ]
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [
+    { wch: 22 }, { wch: 22 }, { wch: 15 }, { wch: 18 }, { wch: 18 },
+    { wch: 30 }, { wch: 16 }, { wch: 16 }, { wch: 36 }, { wch: 20 },
+    { wch: 28 }, { wch: 14 }, { wch: 15 }, { wch: 15 }, { wch: 30 }
+  ];
+  XLSX.utils.book_append_sheet(wb, ws, 'Plantilla_Estudiantes');
+  XLSX.writeFile(wb, 'Plantilla_Carga_Masiva_Estudiantes.xlsx');
+}
+
+/**
+ * Descarga plantilla Excel (.xlsx) para carga masiva de Docentes Evaluadores.
+ */
+export function downloadTeachersImportTemplate(): void {
+  const wb = XLSX.utils.book_new();
+  const rows = [
+    ['Nombre_Completo', 'Correo_Institucional', 'Rol', 'Departamento_Area'],
+    ['Olga Lucila Guarín Becerra', 'olga.guarin@amigo.edu.co', 'DOCENTE_EVALUADOR', 'Facultad de Psicología - Prácticas Formativas']
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{ wch: 32 }, { wch: 32 }, { wch: 22 }, { wch: 42 }];
+  XLSX.utils.book_append_sheet(wb, ws, 'Plantilla_Docentes');
+  XLSX.writeFile(wb, 'Plantilla_Carga_Masiva_Docentes.xlsx');
+}
+
+/**
+ * Descarga plantilla Excel (.xlsx) para carga masiva de Agencias de Práctica y Convenios.
+ */
+export function downloadAgenciesImportTemplate(): void {
+  const wb = XLSX.utils.book_new();
+  const rows = [
+    [
+      'Nombre_Agencia',
+      'Ambito_Psicologia',
+      'Ciudad',
+      'Direccion',
+      'Asesor_Organizacional',
+      'Correo_Contacto',
+      'Telefono',
+      'Fecha_Firma_Convenio',
+      'Fecha_Vencimiento_Convenio',
+      'Tiene_Documento_Firmado'
+    ],
+    [
+      'Hospital San Vicente Fundación - Área Clínica',
+      'Clínica',
+      'Medellín',
+      'Calle 64 # 51D - 154',
+      'Fernando Restrepo',
+      'practicas@sanvicentefundacion.org',
+      '+57 (604) 444-1333',
+      '2025-01-15',
+      '2027-01-15',
+      'SI'
+    ]
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [
+    { wch: 38 }, { wch: 20 }, { wch: 16 }, { wch: 28 }, { wch: 26 },
+    { wch: 30 }, { wch: 20 }, { wch: 22 }, { wch: 26 }, { wch: 24 }
+  ];
+  XLSX.utils.book_append_sheet(wb, ws, 'Plantilla_Agencias');
+  XLSX.writeFile(wb, 'Plantilla_Carga_Masiva_Agencias.xlsx');
 }

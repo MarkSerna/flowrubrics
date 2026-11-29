@@ -73,7 +73,7 @@ export const FinalSemesterRubricView: React.FC<FinalSemesterRubricViewProps> = (
   onUpdateGrade,
   onUpdateComments,
   userRole = 'DOCENTE_EVALUADOR',
-  currentEvaluatorName = 'Dra. Olga Lucila Guarín Becerra',
+  currentEvaluatorName = 'Olga Lucila Guarín Becerra',
   currentTeacher,
   onAddAuditLog,
   onSendStudentEmail,
@@ -545,7 +545,7 @@ export const FinalSemesterRubricView: React.FC<FinalSemesterRubricViewProps> = (
                         <Building2 className="w-3.5 h-3.5 text-slate-400" />
                         <span>Agencia: <strong className="text-slate-800">{selectedStudent.agency}</strong></span>
                         <span className="text-slate-300">•</span>
-                        <span>Asesor Organizacional: {selectedStudent.externalAdvisor || 'Dra. Patricia Gómez'}</span>
+                        <span>Asesor Organizacional: {selectedStudent.externalAdvisor || 'Patricia Gómez'}</span>
                       </p>
                     </div>
 

@@ -120,7 +120,14 @@ export interface PracticeAgency {
   contactEmail?: string;
   phone?: string;
   semester?: string;
+  agreementSignedDate?: string; // Fecha de firma del convenio (YYYY-MM-DD)
+  agreementEndDate?: string; // Fecha de finalización/vencimiento del convenio (YYYY-MM-DD)
+  hasSignedDocument?: boolean; // Indica si posee documento adjunto firmado
+  agreementDocumentName?: string; // Nombre del archivo adjunto
+  agreementDocumentUrl?: string; // URL o data URL para visualizar/descargar
 }
+
+export type PracticeLevel = 'NIVEL_1' | 'NIVEL_2';
 
 export interface Student {
   id: string;
@@ -129,14 +136,23 @@ export interface Student {
   docNumber?: string; // e.g. "1037648291"
   documentType?: string; // CC, TI, CE
   documentNumber?: string; // Identificación
+  firstName?: string; // Nombres
+  lastName?: string; // Apellidos
   name: string;
-  email: string;
+  phone?: string; // Teléfono de contacto
+  email: string; // Correo electrónico institucional obligatorio
+  eps?: string; // Seguridad social: EPS
+  arl?: string; // Seguridad social: ARL
   agency: string; // e.g. "Hospital San Vicente - Área Clínica"
   psychologyField: PsychologyField; // e.g. "Clínica", "Organizacional", "Deportiva", etc.
   agencyField?: string; // Legacy alias compatible con psychologyField
-  supervisor: string; // e.g. "Dra. Olga Lucila Guarín Becerra"
+  supervisor: string; // e.g. "Olga Lucila Guarín Becerra"
   externalAdvisor?: string; // Asesor en agencia
   assignedTeacherId?: string; // e.g. "tch-1"
+  practiceLevel?: PracticeLevel; // Nivel 1 o Nivel 2
+  advancesToLevel2?: boolean; // Si cursó Nivel 1 y avanza a Nivel 2 el próximo semestre
+  isDeferred?: boolean; // Si el estudiante aplaza la práctica
+  deferralReason?: string; // Causa obligatoria cuando isDeferred === true
   semester: string; // e.g. "2026-2"
   avatarUrl?: string;
 }
@@ -248,6 +264,9 @@ export interface PushNotification {
   type: 'REMINDER' | 'DEADLINE' | 'SECURITY' | 'EVALUATION';
   read: boolean;
   actionUrl?: string;
+  priority?: 'HIGH' | 'NORMAL';
+  targetRoles?: UserRole[];
+  agencyId?: string;
 }
 
 export interface SecuritySettings {
@@ -391,6 +410,7 @@ export interface UiConfigSettings {
   showFinalRubric: boolean;
   showEmailReports: boolean;
   showGroupStats: boolean;
+  showLearningOutcomes?: boolean;
   showSecuritySoc2: boolean;
   showStudentSimulationForTeachers: boolean;
   showRubricConsultForTeachers: boolean;
@@ -407,6 +427,7 @@ export const DEFAULT_UI_CONFIG: UiConfigSettings = {
   showFinalRubric: true,
   showEmailReports: true,
   showGroupStats: false,
+  showLearningOutcomes: true,
   showSecuritySoc2: false,
   showStudentSimulationForTeachers: false,
   showRubricConsultForTeachers: false,
