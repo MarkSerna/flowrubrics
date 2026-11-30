@@ -14,7 +14,8 @@ import {
   ChevronLeft,
   ChevronRight,
   X,
-  Target
+  Target,
+  Bus
 } from 'lucide-react';
 import { FlowRubricsIcon } from './AmigoBrand';
 import { WorkspaceTab } from './WorkspaceTabs';
@@ -165,6 +166,16 @@ function buildSidebarNavItems(
         category: 'Gestión'
       });
     }
+    if (uiSettings.showTransportVisits !== false) {
+      items.push({
+        id: 'transport_visits',
+        label: 'Transporte Visitas',
+        icon: Bus,
+        badge: showBadges ? '2 visitas' : undefined,
+        badgeColor: 'bg-[#fef5e6] text-[#9a5b00] border border-[#f39200]/30',
+        category: 'Gestión'
+      });
+    }
     if (uiSettings.showGroupStats) {
       items.push({
         id: 'group_stats',
@@ -230,6 +241,14 @@ function buildSidebarNavItems(
       icon: GraduationCap,
       badge: showBadges ? 'RA' : undefined,
       badgeColor: 'bg-[#e6f3f7] text-[#007b99] border border-[#007b99]/30',
+      category: 'Herramientas'
+    });
+  }
+  if (uiSettings.showTransportVisits !== false) {
+    items.push({
+      id: 'transport_visits',
+      label: 'Transporte Visitas',
+      icon: Bus,
       category: 'Herramientas'
     });
   }

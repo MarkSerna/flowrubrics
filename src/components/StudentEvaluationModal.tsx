@@ -31,6 +31,7 @@ interface StudentEvaluationModalProps {
   evaluatorName: string;
   onAddAuditLog: (action: string, category: any, details: string, severity?: any) => void;
   userRole?: UserRole;
+  forceReadOnly?: boolean;
 }
 
 export const StudentEvaluationModal: React.FC<StudentEvaluationModalProps> = ({
@@ -44,9 +45,10 @@ export const StudentEvaluationModal: React.FC<StudentEvaluationModalProps> = ({
   onSelectStudent,
   evaluatorName,
   onAddAuditLog,
-  userRole = 'DOCENTE_EVALUADOR'
+  userRole = 'DOCENTE_EVALUADOR',
+  forceReadOnly = false
 }) => {
-  const isReadOnly = userRole === 'ESTUDIANTE';
+  const isReadOnly = forceReadOnly || userRole === 'ESTUDIANTE';
   const studentGrade = grades[student.id] || {
     studentId: student.id,
     evaluations: {},
@@ -119,7 +121,7 @@ export const StudentEvaluationModal: React.FC<StudentEvaluationModalProps> = ({
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-base font-bold text-slate-900">{student.name}</h3>
                 <span className="text-xs px-2 py-0.5 rounded-md bg-slate-200 text-slate-700 font-mono font-medium">
-                  {student.code}
+                  CC: {student.documentNumber || 'Sin cédula'}
                 </span>
                 {(() => {
                   const fieldInfo = getPsychologyFieldInfo(student.psychologyField || student.agencyField);
@@ -168,8 +170,109 @@ export const StudentEvaluationModal: React.FC<StudentEvaluationModalProps> = ({
           </div>
         </div>
 
-        {/* Modal Main Body (2 Columns on Desktop) */}
-        <div className="flex-1 overflow-y-auto p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* Modal Main Body */}
+        {isReadOnly ? (
+          <div className="flex-1 overflow-y-auto p-5 space-y-5">
+            {/* Resumen rápido */}
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="flex items-center gap-2 text-xs text-slate-600">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>
+                  Criterios evaluados:{' '}
+                  <strong className="text-slate-900">
+                    {result.gradedCount} de {criteria.length}
+                  </strong>
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                    result.gradedCount === 0
+                      ? 'bg-slate-100 text-slate-600 border-slate-200'
+                      : result.finalScore >= 3.0
+                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                  }`}
+                >
+                  {result.gradedCount === 0
+                    ? 'Pendiente de evaluación'
+                    : result.finalScore >= 3.0
+                    ? 'Aprobado'
+                    : 'Reprobado'}
+                </span>
+              </div>
+            </div>
+
+            {/* Listado limpio de criterios con únicamente el nivel asignado */}
+            <div className="space-y-2.5">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                Desglose de Calificación por Criterio
+              </h4>
+              <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white overflow-hidden">
+                {criteria.map((crit, idx) => {
+                  const assignedLevelId = studentGrade.evaluations[crit.id] || 'UNGRADED';
+                  const isGraded = assignedLevelId !== 'UNGRADED';
+                  const levelObj = isGraded ? getScaleLevelById(assignedLevelId) : null;
+                  const descriptorText = isGraded
+                    ? crit.descriptors[assignedLevelId] || 'Sin descriptor específico.'
+                    : 'Pendiente por calificar.';
+
+                  return (
+                    <div key={crit.id} className="p-3.5 sm:p-4 hover:bg-slate-50/60 transition-colors">
+                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#e6f4f7] text-[#007b99] font-mono">
+                              C{idx + 1} · {crit.weightPercent}%
+                            </span>
+                            <span className="text-sm font-bold text-slate-900">
+                              {crit.shortName}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            {crit.name}
+                          </p>
+                        </div>
+
+                        <div className="shrink-0">
+                          {isGraded && levelObj ? (
+                            <span
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold bg-slate-50 border-slate-200 ${levelObj.color}`}
+                            >
+                              <span className="tabular-nums">{levelObj.nominalScore.toFixed(1)}</span>
+                              <span>· {levelObj.shortLabel}</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium text-slate-400">
+                              Sin calificar
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <p className={`mt-2 text-xs leading-relaxed ${isGraded ? 'text-slate-700' : 'text-slate-400 italic'}`}>
+                        {descriptorText}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Observaciones del Docente a ancho completo */}
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                <MessageSquare className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Observaciones del Docente</span>
+              </div>
+              <p className={`text-xs leading-relaxed ${comments ? 'text-slate-700' : 'text-slate-400 italic'}`}>
+                {comments || 'Sin observaciones cualitativas registradas.'}
+              </p>
+            </div>
+          </div>
+        ) : (
+          /* Modal Main Body (2 Columns on Desktop for Editing) */
+          <div className="flex-1 overflow-y-auto p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column: Criteria Selector List */}
           <div className="lg:col-span-4 space-y-2 border-r border-slate-100 pr-0 lg:pr-4">
             <div className="flex items-center justify-between pb-2 border-b border-slate-200">
@@ -326,6 +429,7 @@ export const StudentEvaluationModal: React.FC<StudentEvaluationModalProps> = ({
             </div>
           </div>
         </div>
+        )}
 
         {/* Footer Navigation & Actions */}
         <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2 flex-wrap">
@@ -350,14 +454,16 @@ export const StudentEvaluationModal: React.FC<StudentEvaluationModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2 flex-wrap">
-            <button
-              onClick={handleDownloadConsolidatedPDF}
-              title="Descargar documento PDF con todos los criterios y notas de cada estudiante, resaltando la nota final"
-              className="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5 text-emerald-700" />
-              <span>Descargar Matriz Consolidada PDF</span>
-            </button>
+            {!isReadOnly && (
+              <button
+                onClick={handleDownloadConsolidatedPDF}
+                title="Descargar documento PDF con todos los criterios y notas de cada estudiante, resaltando la nota final"
+                className="px-3 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5 text-emerald-700" />
+                <span>Descargar Matriz Consolidada PDF</span>
+              </button>
+            )}
             <button
               onClick={handleDownloadPDF}
               title="Descargar informe valorativo individual de este estudiante"
@@ -366,16 +472,25 @@ export const StudentEvaluationModal: React.FC<StudentEvaluationModalProps> = ({
               <Download className="w-3.5 h-3.5 text-slate-600" />
               <span>PDF Individual</span>
             </button>
-            <button
-              onClick={() => {
-                handleSaveComments();
-                onClose();
-              }}
-              className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
-            >
-              <FileCheck className="w-3.5 h-3.5" />
-              <span>Guardar y Cerrar</span>
-            </button>
+            {isReadOnly ? (
+              <button
+                onClick={onClose}
+                className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
+              >
+                Cerrar
+              </button>
+            ) : (
+              <button
+                onClick={() => {
+                  handleSaveComments();
+                  onClose();
+                }}
+                className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+              >
+                <FileCheck className="w-3.5 h-3.5" />
+                <span>Guardar y Cerrar</span>
+              </button>
+            )}
           </div>
         </div>
       </div>

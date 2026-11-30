@@ -15,6 +15,7 @@ import { StudentEvaluationModal } from './components/StudentEvaluationModal';
 const RubricEditorView = lazy(() => import('./components/RubricEditorView').then((m) => ({ default: m.RubricEditorView })));
 const GroupStatisticsView = lazy(() => import('./components/GroupStatisticsView').then((m) => ({ default: m.GroupStatisticsView })));
 const LearningOutcomesView = lazy(() => import('./components/LearningOutcomesView').then((m) => ({ default: m.LearningOutcomesView })));
+const TransportVisitsView = lazy(() => import('./components/TransportVisitsView').then((m) => ({ default: m.TransportVisitsView })));
 const EmailReportsView = lazy(() => import('./components/EmailReportsView').then((m) => ({ default: m.EmailReportsView })));
 const TeachersAdminView = lazy(() => import('./components/TeachersAdminView').then((m) => ({ default: m.TeachersAdminView })));
 const SecuritySOC2View = lazy(() => import('./components/SecuritySOC2View').then((m) => ({ default: m.SecuritySOC2View })));
@@ -38,6 +39,7 @@ import {
   clearStoredAppState, 
   FlowRubricsAppState 
 } from './utils/storage';
+import { buildDefaultTransportTariffs } from './utils/transportVisits';
 import { 
   fetchDatabaseFromDrive, 
   syncDatabaseToDrive, 
@@ -198,6 +200,9 @@ export default function App() {
   const [practiceProjects, setPracticeProjects] = useState<Record<string, PracticeProjectEvaluation>>(() => {
     return savedData?.practiceProjects || INITIAL_PRACTICE_PROJECTS;
   });
+  const [transportTariffs, setTransportTariffs] = useState(
+    () => savedData?.transportTariffs || buildDefaultTransportTariffs(savedData?.agencies || INITIAL_AGENCIES)
+  );
   const [studentEmails, setStudentEmails] = useState<StudentEmailMessage[]>(
     savedData?.studentEmails || INITIAL_STUDENT_EMAILS
   );
@@ -287,6 +292,7 @@ export default function App() {
 
   // Modals state
   const [selectedStudentForModal, setSelectedStudentForModal] = useState<Student | null>(null);
+  const [studentModalReadOnly, setStudentModalReadOnly] = useState(false);
   const [isSemesterModalOpen, setIsSemesterModalOpen] = useState(false);
   const [isDriveModalOpen, setIsDriveModalOpen] = useState(false);
   const [isMfaModalOpen, setIsMfaModalOpen] = useState(false);
@@ -313,7 +319,8 @@ export default function App() {
       securitySettings,
       notifications,
       driveStatus,
-      uiSettings
+      uiSettings,
+      transportTariffs
     });
   }, [
     semesters,
@@ -333,7 +340,8 @@ export default function App() {
     securitySettings,
     notifications,
     driveStatus,
-    uiSettings
+    uiSettings,
+    transportTariffs
   ]);
 
   // Google Drive Database Synchronization on Mount
@@ -1463,7 +1471,10 @@ export default function App() {
             grades={grades}
             teachers={teachers}
             coordinatorName={currentTeacher.name}
-            onOpenStudentModal={(student) => setSelectedStudentForModal(student)}
+            onOpenStudentModal={(student, readOnly?: boolean) => {
+              setSelectedStudentForModal(student);
+              setStudentModalReadOnly(Boolean(readOnly));
+            }}
             onOpenSemesterReport={() => setIsSemesterModalOpen(true)}
             onAddAuditLog={addAuditLog}
             onNavigateTab={setActiveTab}
@@ -1478,7 +1489,10 @@ export default function App() {
             criteria={criteria}
             grades={grades}
             onUpdateGrade={handleUpdateGrade}
-            onOpenStudentModal={(student) => setSelectedStudentForModal(student)}
+            onOpenStudentModal={(student, readOnly?: boolean) => {
+              setSelectedStudentForModal(student);
+              setStudentModalReadOnly(Boolean(readOnly));
+            }}
             currentEvaluatorName={currentTeacher.name}
             currentTeacher={currentTeacher}
             onAddAuditLog={addAuditLog}
@@ -1522,6 +1536,20 @@ export default function App() {
             agencies={agencies}
             availableSemesters={semesters.map((s) => s.code)}
             activeSemester={activeSemester}
+          />
+        )}
+
+        {activeTab === 'transport_visits' && (
+          <TransportVisitsView
+            students={visibleStudents}
+            teachers={teachers}
+            agencies={agencies}
+            tariffs={transportTariffs}
+            onUpdateTariffs={setTransportTariffs}
+            availableSemesters={semesters.map((s) => s.code)}
+            activeSemester={activeSemester}
+            userRole={currentTeacher.role}
+            onAddAuditLog={addAuditLog}
           />
         )}
 
@@ -1626,11 +1654,15 @@ export default function App() {
           grades={grades}
           onUpdateGrade={handleUpdateGrade}
           onUpdateComments={handleUpdateComments}
-          onClose={() => setSelectedStudentForModal(null)}
+          onClose={() => {
+            setSelectedStudentForModal(null);
+            setStudentModalReadOnly(false);
+          }}
           onSelectStudent={(s) => setSelectedStudentForModal(s)}
           evaluatorName={currentTeacher.name}
           onAddAuditLog={addAuditLog}
           userRole={currentTeacher.role}
+          forceReadOnly={studentModalReadOnly}
         />
       )}
 

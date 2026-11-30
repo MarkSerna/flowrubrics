@@ -17,7 +17,8 @@ import {
   PushNotification, 
   DriveSyncStatus,
   PracticeProjectEvaluation,
-  UiConfigSettings
+  UiConfigSettings,
+  AgencyTransportTariff
 } from '../types';
 import { INITIAL_AGENCIES } from '../data/rubricData';
 
@@ -43,6 +44,7 @@ export interface FlowRubricsAppState {
   notifications: PushNotification[];
   driveStatus: DriveSyncStatus;
   uiSettings?: UiConfigSettings;
+  transportTariffs?: AgencyTransportTariff[];
   version?: number;
   lastSavedAt?: string;
 }

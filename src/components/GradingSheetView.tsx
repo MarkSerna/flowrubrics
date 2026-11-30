@@ -1,12 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { 
-  FileSpreadsheet, 
-  Download, 
-  Search, 
-  FileDown, 
-  CheckCircle2, 
-  Clock, 
-  Send, 
+import {
+  FileSpreadsheet,
+  Download,
+  Search,
+  FileDown,
+  CheckCircle2,
+  Clock,
+  Send,
   FileText,
   Lock,
   Mail,
@@ -19,21 +19,24 @@ import {
   LayoutGrid,
   Table2,
   ChevronDown,
-  ChevronUp
+  ChevronUp,
+  Pencil,
+  Eye
 } from 'lucide-react';
-import { 
-  RubricCriterion, 
-  ScaleLevelId, 
-  Student, 
-  StudentGrade, 
+import {
+  RubricCriterion,
+  ScaleLevelId,
+  Student,
+  StudentGrade,
   UserRole,
   StudentEmailMessage,
   TeacherUser
 } from '../types';
 import { SCALE_LEVELS, PSYCHOLOGY_FIELDS, getPsychologyFieldInfo } from '../data/rubricData';
-import { 
-  calculateStudentResult, 
-  computeGroupStats 
+import {
+  calculateStudentResult,
+  computeGroupStats,
+  getScaleLevelById
 } from '../utils/gradeCalculations';
 import { generateStudentReportPDF, generateConsolidatedMatrixPDF, exportToCSV } from '../utils/pdfGenerator';
 import { exportToExcel, generateExcelWorkbookBlob } from '../utils/excelExport';
@@ -46,7 +49,7 @@ interface GradingSheetViewProps {
   criteria: RubricCriterion[];
   grades: Record<string, StudentGrade>;
   onUpdateGrade: (studentId: string, criterionId: string, levelId: ScaleLevelId) => void;
-  onOpenStudentModal: (student: Student) => void;
+  onOpenStudentModal: (student: Student, readOnly?: boolean) => void;
   onAddAuditLog: (action: string, category: any, details: string) => void;
   currentEvaluatorName?: string;
   currentTeacher?: TeacherUser;
@@ -90,11 +93,13 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
       const studentField = s.psychologyField || s.agencyField || 'Clínica';
       const matchesField = fieldFilter === 'ALL' || studentField === fieldFilter;
 
-      const matchesSearch = 
-        s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.agency.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        studentField.toLowerCase().includes(searchQuery.toLowerCase());
+      const q = searchQuery.toLowerCase();
+      const matchesSearch =
+        s.name.toLowerCase().includes(q) ||
+        (s.documentNumber || '').toLowerCase().includes(q) ||
+        s.code.toLowerCase().includes(q) ||
+        s.agency.toLowerCase().includes(q) ||
+        studentField.toLowerCase().includes(q);
 
       const res = calculateStudentResult(s, grades[s.id], criteria);
       if (filterStatus === 'COMPLETED') return matchesField && matchesSearch && res.isComplete;
@@ -348,7 +353,7 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
             <input
               type="text"
-              placeholder="Buscar por practicante, código o agencia..."
+              placeholder="Buscar por practicante, cédula o agencia..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 focus:outline-hidden focus:border-[#007b99] focus:ring-1 focus:ring-[#007b99] bg-slate-50/50"
@@ -376,31 +381,28 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
             <span className="text-xs text-[#848585] font-medium ml-1">Estado:</span>
             <button
               onClick={() => setFilterStatus('ALL')}
-              className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors cursor-pointer ${
-                filterStatus === 'ALL'
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
+              className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors cursor-pointer ${filterStatus === 'ALL'
+                ? 'bg-slate-900 text-white'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
             >
               Todos ({students.length})
             </button>
             <button
               onClick={() => setFilterStatus('COMPLETED')}
-              className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors cursor-pointer ${
-                filterStatus === 'COMPLETED'
-                  ? 'bg-[#007b99] text-white'
-                  : 'bg-[#e6f4f7] text-[#007b99] hover:bg-[#d8eef3]'
-              }`}
+              className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors cursor-pointer ${filterStatus === 'COMPLETED'
+                ? 'bg-[#007b99] text-white'
+                : 'bg-[#e6f4f7] text-[#007b99] hover:bg-[#d8eef3]'
+                }`}
             >
               Completos ({groupStats.fullyEvaluatedCount})
             </button>
             <button
               onClick={() => setFilterStatus('PENDING')}
-              className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors cursor-pointer ${
-                filterStatus === 'PENDING'
-                  ? 'bg-[#f39200] text-slate-950 font-bold'
-                  : 'bg-[#fef5e6] text-[#9a5b00] hover:bg-[#fdeece]'
-              }`}
+              className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors cursor-pointer ${filterStatus === 'PENDING'
+                ? 'bg-[#f39200] text-slate-950 font-bold'
+                : 'bg-[#fef5e6] text-[#9a5b00] hover:bg-[#fdeece]'
+                }`}
             >
               Pendientes ({groupStats.totalStudents - groupStats.fullyEvaluatedCount})
             </button>
@@ -424,11 +426,10 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
               <button
                 type="button"
                 onClick={() => setMobileView('CARDS')}
-                className={`flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-                  mobileView === 'CARDS'
-                    ? 'bg-white text-[#007b99] shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${mobileView === 'CARDS'
+                  ? 'bg-white text-[#007b99] shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5" />
                 <span>Tarjetas</span>
@@ -436,11 +437,10 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
               <button
                 type="button"
                 onClick={() => setMobileView('TABLE')}
-                className={`flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
-                  mobileView === 'TABLE'
-                    ? 'bg-white text-[#007b99] shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
+                className={`flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${mobileView === 'TABLE'
+                  ? 'bg-white text-[#007b99] shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
+                  }`}
               >
                 <Table2 className="w-3.5 h-3.5" />
                 <span>Tabla</span>
@@ -476,8 +476,8 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
               const isExpanded = expandedStudentId === student.id;
 
               return (
-                <div 
-                  key={student.id} 
+                <div
+                  key={student.id}
                   className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs space-y-3 transition-shadow hover:shadow-md"
                 >
                   {/* Card Header: Index, Name, Code & Score */}
@@ -495,7 +495,7 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
                           {student.name}
                         </button>
                         <span className="text-[11px] text-slate-500 font-mono block mt-0.5">
-                          Cód: {student.code}
+                          CC: {student.documentNumber || 'Sin cédula'}
                         </span>
                       </div>
                     </div>
@@ -503,15 +503,14 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
                     {/* Final Grade Badge */}
                     <div className="text-right shrink-0">
                       <span
-                        className={`text-sm font-bold px-2.5 py-1 rounded-lg font-mono inline-block ${
-                          result.gradedCount === 0
-                            ? 'bg-slate-100 text-slate-500 border border-slate-200'
-                            : result.finalScore >= 4.0
+                        className={`text-sm font-bold px-2.5 py-1 rounded-lg font-mono inline-block ${result.gradedCount === 0
+                          ? 'bg-slate-100 text-slate-500 border border-slate-200'
+                          : result.finalScore >= 4.0
                             ? 'bg-[#e6f4f7] text-[#007b99] border border-[#007b99]/40'
                             : result.finalScore >= 3.0
-                            ? 'bg-blue-100 text-blue-800 border border-blue-300'
-                            : 'bg-rose-100 text-rose-800 border border-rose-300'
-                        }`}
+                              ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                              : 'bg-rose-100 text-rose-800 border border-rose-300'
+                          }`}
                       >
                         {result.finalScore.toFixed(1)}
                       </span>
@@ -529,7 +528,7 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
                     </div>
 
                     <div className="flex items-center justify-between gap-2 pt-0.5">
-                      <span 
+                      <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${pInfo.badgeBg} ${pInfo.badgeText} ${pInfo.borderColor}`}
                       >
                         <span className={`w-1.5 h-1.5 rounded-full ${pInfo.dotColor}`}></span>
@@ -539,10 +538,9 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
                       {/* Progress bar pill */}
                       <div className="flex items-center gap-1.5 text-[10px] text-slate-500">
                         <div className="w-16 h-1.5 bg-slate-200 rounded-full overflow-hidden">
-                          <div 
-                            className={`h-full rounded-full transition-all ${
-                              result.isComplete ? 'bg-emerald-500' : 'bg-[#007b99]'
-                            }`}
+                          <div
+                            className={`h-full rounded-full transition-all ${result.isComplete ? 'bg-emerald-500' : 'bg-[#007b99]'
+                              }`}
                             style={{ width: `${(result.gradedCount / result.totalCriteria) * 100}%` }}
                           />
                         </div>
@@ -557,8 +555,8 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
                       onClick={() => onOpenStudentModal(student)}
                       className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#007b99] hover:bg-[#006077] text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
                     >
-                      <ClipboardCheck className="w-4 h-4" />
-                      <span>Evaluar Rúbrica</span>
+                      <Pencil className="w-3.5 h-3.5" />
+                      <span>{isReadOnly ? 'Ver Rúbrica' : 'Editar Notas'}</span>
                     </button>
 
                     <button
@@ -581,11 +579,10 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
 
                     <button
                       onClick={() => setEmailModalStudent(student)}
-                      className={`p-2 rounded-lg border transition-colors cursor-pointer ${
-                        isSent
-                          ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-                          : 'border-slate-200 text-slate-700 hover:bg-slate-50'
-                      }`}
+                      className={`p-2 rounded-lg border transition-colors cursor-pointer ${isSent
+                        ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                        : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+                        }`}
                       title={isSent ? 'Rúbrica enviada por correo' : 'Enviar rúbrica por correo institucional'}
                     >
                       <Send className={`w-4 h-4 ${isSent ? 'text-emerald-600' : 'text-slate-600'}`} />
@@ -601,39 +598,31 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
                       <div className="space-y-2">
                         {criteria.map((crit, cIdx) => {
                           const currentLevelId = studentGrade?.evaluations?.[crit.id] || 'UNGRADED';
+                          const scaleLevel = getScaleLevelById(currentLevelId);
                           return (
-                            <div key={crit.id} className="p-2 rounded-lg bg-slate-50 border border-slate-200 space-y-1">
-                              <div className="flex items-center justify-between text-[11px]">
-                                <span className="font-bold text-[#007b99]">
+                            <div key={crit.id} className="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <span className="font-bold text-[#007b99] text-[11px] block truncate">
                                   C{cIdx + 1}: {crit.shortName}
                                 </span>
                                 <span className="text-slate-500 text-[10px] font-mono">
                                   Peso: {crit.weightPercent}%
                                 </span>
                               </div>
-                              <select
-                                disabled={isReadOnly}
-                                value={currentLevelId}
-                                onChange={(e) => {
-                                  const newLevel = e.target.value as ScaleLevelId;
-                                  onUpdateGrade(student.id, crit.id, newLevel);
-                                  onAddAuditLog(
-                                    'CALIFICACION_ACTUALIZADA',
-                                    'CALIFICACION',
-                                    `Nota cambiada para ${student.name} en criterio "${crit.shortName}": ${newLevel}`
-                                  );
-                                }}
-                                className={`w-full text-xs py-2 px-2.5 rounded-lg border font-medium focus:ring-1 focus:ring-[#007b99] focus:outline-hidden ${
-                                  isReadOnly ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'
-                                } ${getDropdownClass(currentLevelId)}`}
-                              >
-                                <option value="UNGRADED">SIN CALIFICAR</option>
-                                {SCALE_LEVELS.map((lvl) => (
-                                  <option key={lvl.id} value={lvl.id}>
-                                    {lvl.label} ({lvl.points.toFixed(1)})
-                                  </option>
-                                ))}
-                              </select>
+                              <div className={`px-2.5 py-1 rounded-md border text-right shrink-0 ${getDropdownClass(currentLevelId)}`}>
+                                {currentLevelId === 'UNGRADED' ? (
+                                  <span className="text-[11px] font-medium text-slate-400">Sin calificar</span>
+                                ) : (
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="text-xs font-bold tabular-nums">
+                                      {scaleLevel.nominalScore.toFixed(1)}
+                                    </span>
+                                    <span className="text-[10px] font-semibold opacity-90">
+                                      {scaleLevel.shortLabel}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           );
                         })}
@@ -648,64 +637,61 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
       )}
 
       {/* Main Interactive Grading Sheet Table */}
-      <div className={`bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden ${
-        mobileView === 'CARDS' ? 'hidden md:block' : 'block'
-      }`}>
+      <div className={`bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden ${mobileView === 'CARDS' ? 'hidden md:block' : 'block'
+        }`}>
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs min-w-[1100px]">
+          <table className="w-full text-left border-collapse text-xs">
             <thead>
               {/* Row 1: Header Category Groupings */}
               <tr className="bg-slate-800 text-white border-b border-slate-700">
-                <th colSpan={3} className="md:sticky md:left-0 z-20 p-3 font-semibold text-[11px] uppercase tracking-wider border-r border-slate-700 bg-slate-900 md:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.25)]">
+                <th colSpan={2} className="p-2.5 font-semibold text-[11px] uppercase tracking-wider border-r border-slate-700 bg-slate-900">
                   <div className="flex items-center gap-2">
                     <FlowRubricsIcon size={16} className="text-white drop-shadow-xs" />
-                    <span>Datos del Practicante</span>
+                    <span>Practicante y Agencia</span>
                   </div>
                 </th>
-                <th colSpan={criteria.length} className="p-3 font-semibold text-[11px] uppercase tracking-wider text-center border-r border-slate-700 bg-[#006077]">
-                  Criterios de Evaluación y Desempeño (Escala Oficial 0.0 - 5.0)
+                <th colSpan={criteria.length} className="p-2.5 font-semibold text-[11px] uppercase tracking-wider text-center border-r border-slate-700 bg-[#006077]">
+                  Criterios de Evaluación (0.0 - 5.0)
                 </th>
-                <th className="md:sticky md:right-28 z-20 p-3 font-semibold text-[11px] uppercase tracking-wider text-center bg-slate-900 border-l border-slate-700 md:shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.25)]">
+                <th className="p-2.5 font-semibold text-[11px] uppercase tracking-wider text-center bg-slate-900 border-l border-slate-700">
                   Definitiva
                 </th>
-                <th className="md:sticky md:right-0 z-20 p-3 font-semibold text-[11px] uppercase tracking-wider text-center bg-slate-900">
+                <th className="p-2.5 font-semibold text-[11px] uppercase tracking-wider text-center bg-slate-900">
                   Acciones
                 </th>
               </tr>
 
               {/* Row 2: Columns Headers */}
               <tr className="bg-slate-100 text-slate-700 border-b border-slate-200">
-                <th className="md:sticky md:left-0 z-20 w-12 min-w-[48px] max-w-[48px] p-2.5 font-bold text-center border-r border-slate-200 bg-slate-100">
+                <th className="w-10 p-2 font-bold text-center border-r border-slate-200 bg-slate-100">
                   #
                 </th>
-                <th className="md:sticky md:left-12 z-20 w-52 min-w-[208px] max-w-[208px] p-2.5 font-bold border-r border-slate-200 bg-slate-100">
-                  Nombre del Estudiante
-                </th>
-                <th className="md:sticky md:left-[256px] z-20 w-56 min-w-[224px] max-w-[224px] p-2.5 font-bold border-r border-slate-300 bg-slate-100 md:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.1)]">
-                  Agencia de Práctica
+                <th className="min-w-[200px] max-w-[240px] p-2 font-bold border-r border-slate-300 bg-slate-100">
+                  Estudiante y Agencia
                 </th>
 
-                {/* Criteria Column Headers with Weights */}
+                {/* Compact Criteria Column Headers with Tooltip */}
                 {criteria.map((crit, idx) => (
-                  <th key={crit.id} className="p-2.5 font-bold min-w-[150px] border-r border-slate-200 text-center">
+                  <th
+                    key={crit.id}
+                    className="p-1.5 font-bold min-w-[54px] border-r border-slate-200 text-center"
+                    title={`${crit.shortName} (${crit.weightPercent}%) — ${crit.name}`}
+                  >
                     <div className="flex flex-col items-center">
-                      <span className="text-[10px] uppercase tracking-wider text-[#007b99] font-bold">
-                        Criterio {idx + 1}
+                      <span className="text-[11px] uppercase tracking-wider text-[#007b99] font-bold">
+                        C{idx + 1}
                       </span>
-                      <span className="font-semibold text-slate-800 line-clamp-1" title={crit.name}>
-                        {crit.shortName}
-                      </span>
-                      <span className="mt-0.5 text-[10px] px-1.5 py-0.2 rounded bg-white text-slate-600 border border-slate-300 font-mono">
-                        Peso: {crit.weightPercent}%
+                      <span className="mt-0.5 text-[10px] px-1 py-0.2 rounded bg-white text-slate-600 border border-slate-300 font-mono">
+                        {crit.weightPercent}%
                       </span>
                     </div>
                   </th>
                 ))}
 
-                <th className="md:sticky md:right-28 z-20 w-28 min-w-[112px] max-w-[112px] p-2.5 font-bold text-center border-l border-r border-slate-300 bg-slate-200 md:shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.1)]">
+                <th className="w-20 p-2 font-bold text-center border-l border-r border-slate-300 bg-slate-200">
                   Nota Final
                 </th>
-                <th className="md:sticky md:right-0 z-20 w-28 min-w-[112px] max-w-[112px] p-2.5 font-bold text-center bg-slate-100">
+                <th className="w-28 p-2 font-bold text-center bg-slate-100">
                   Opciones
                 </th>
               </tr>
@@ -714,7 +700,7 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
             <tbody className="divide-y divide-slate-200">
               {filteredStudents.length === 0 ? (
                 <tr>
-                  <td colSpan={criteria.length + 5} className="p-10 text-center text-slate-500">
+                  <td colSpan={criteria.length + 4} className="p-10 text-center text-slate-500">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <Users className="w-8 h-8 text-slate-400" />
                       <p className="font-semibold text-sm text-slate-700">
@@ -738,17 +724,17 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
                   const rowBg = sIdx % 2 === 1 ? 'bg-slate-50' : 'bg-white';
 
                   return (
-                    <tr 
-                      key={student.id} 
+                    <tr
+                      key={student.id}
                       className={`group hover:bg-slate-100 transition-colors ${rowBg}`}
                     >
-                      {/* Row Index (Sticky Left: 0 on desktop) */}
-                      <td className={`md:sticky md:left-0 z-10 w-12 min-w-[48px] max-w-[48px] p-2.5 text-center text-[#848585] font-mono border-r border-slate-200 ${rowBg} group-hover:bg-slate-100 transition-colors`}>
+                      {/* Row Index */}
+                      <td className={`w-10 p-2 text-center text-[#848585] font-mono border-r border-slate-200 ${rowBg} group-hover:bg-slate-100 transition-colors`}>
                         {sIdx + 1}
                       </td>
 
-                      {/* Student Name and Code (Sticky Left: 48px on desktop) */}
-                      <td className={`md:sticky md:left-12 z-10 w-52 min-w-[208px] max-w-[208px] p-2.5 border-r border-slate-200 ${rowBg} group-hover:bg-slate-100 transition-colors`}>
+                      {/* Unified Student Name, Code, Agency & Field */}
+                      <td className={`min-w-[200px] max-w-[240px] p-2 border-r border-slate-300 ${rowBg} group-hover:bg-slate-100 transition-colors`}>
                         <button
                           onClick={() => onOpenStudentModal(student)}
                           className="font-bold text-slate-900 hover:text-[#007b99] text-left block transition-colors cursor-pointer truncate w-full"
@@ -756,23 +742,16 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
                         >
                           {student.name}
                         </button>
-                        <span className="text-[11px] text-[#848585] font-mono block">
-                          Cód: {student.code}
-                        </span>
-                      </td>
-
-                      {/* Student Agency and Psychology Field (Sticky Left: 256px on desktop) */}
-                      <td className={`md:sticky md:left-[256px] z-10 w-56 min-w-[224px] max-w-[224px] p-2.5 border-r border-slate-300 ${rowBg} group-hover:bg-slate-100 md:shadow-[4px_0_8px_-2px_rgba(0,0,0,0.08)] transition-colors`}>
-                        <span className="text-slate-800 font-semibold block truncate" title={student.agency}>
-                          {student.agency}
-                        </span>
-                        <div className="mt-1 flex items-center gap-1.5 flex-wrap">
+                        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                          <span className="text-[10px] text-[#848585] font-mono">
+                            CC: {student.documentNumber || 'Sin cédula'}
+                          </span>
                           {(() => {
                             const pInfo = getPsychologyFieldInfo(student.psychologyField || student.agencyField);
                             return (
-                              <span 
+                              <span
                                 title={pInfo.description}
-                                className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold border ${pInfo.badgeBg} ${pInfo.badgeText} ${pInfo.borderColor}`}
+                                className={`inline-flex items-center gap-1 px-1.5 py-0 rounded-full text-[9px] font-bold border ${pInfo.badgeBg} ${pInfo.badgeText} ${pInfo.borderColor}`}
                               >
                                 <span className={`w-1.5 h-1.5 rounded-full ${pInfo.dotColor}`}></span>
                                 {pInfo.label}
@@ -780,75 +759,80 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
                             );
                           })()}
                         </div>
+                        <span className="text-[11px] text-slate-600 block truncate mt-0.5" title={student.agency}>
+                          {student.agency}
+                        </span>
                       </td>
 
-                      {/* Criteria Grade Dropdowns */}
+                      {/* Compact Criteria Grade Display */}
                       {criteria.map((crit) => {
                         const currentLevelId = studentGrade?.evaluations?.[crit.id] || 'UNGRADED';
+                        const scaleLevel = getScaleLevelById(currentLevelId);
                         return (
-                          <td key={crit.id} className="p-1.5 border-r border-slate-200 text-center">
-                            <select
-                              disabled={isReadOnly}
-                              value={currentLevelId}
-                              onChange={(e) => {
-                                const newLevel = e.target.value as ScaleLevelId;
-                                onUpdateGrade(student.id, crit.id, newLevel);
-                                onAddAuditLog(
-                                  'CALIFICACION_ACTUALIZADA',
-                                  'CALIFICACION',
-                                  `Nota cambiada para ${student.name} en criterio "${crit.shortName}": ${newLevel}`
-                                );
-                              }}
-                              className={`w-full text-[11px] py-1.5 px-2 rounded-md border text-center transition-all font-medium focus:ring-1 focus:ring-[#007b99] focus:outline-hidden ${
-                                isReadOnly ? 'cursor-not-allowed opacity-90' : 'cursor-pointer'
-                              } ${getDropdownClass(currentLevelId)}`}
-                              title={isReadOnly ? 'Solo lectura: La edición está reservada al docente o coordinador' : 'Seleccionar nivel de rúbrica'}
-                            >
-                              <option value="UNGRADED">SIN CALIFICAR</option>
-                              {SCALE_LEVELS.map((lvl) => (
-                                <option key={lvl.id} value={lvl.id}>
-                                  {lvl.label}
-                                </option>
-                              ))}
-                            </select>
+                          <td key={crit.id} className="p-1 border-r border-slate-200 text-center">
+                            {currentLevelId === 'UNGRADED' ? (
+                              <span
+                                className="inline-flex items-center justify-center w-11 py-1 rounded-md text-[11px] font-medium text-slate-400 bg-slate-50 border border-slate-200/80"
+                                title={`${crit.shortName}: Sin calificar`}
+                              >
+                                —
+                              </span>
+                            ) : (
+                              <span
+                                className={`inline-flex items-center justify-center w-11 py-1 rounded-md border text-xs font-bold tabular-nums ${getDropdownClass(currentLevelId)}`}
+                                title={`${crit.shortName}: ${scaleLevel.label} (${scaleLevel.nominalScore.toFixed(1)})`}
+                              >
+                                {scaleLevel.nominalScore.toFixed(1)}
+                              </span>
+                            )}
                           </td>
                         );
                       })}
 
-                      {/* Weighted Final Score (Sticky Right: 112px on desktop) */}
-                      <td className={`md:sticky md:right-28 z-10 w-28 min-w-[112px] max-w-[112px] p-2.5 border-l border-r border-slate-300 text-center font-mono ${rowBg} group-hover:bg-slate-100 md:shadow-[-4px_0_8px_-2px_rgba(0,0,0,0.08)] transition-colors`}>
+                      {/* Weighted Final Score */}
+                      <td className={`w-20 p-2 border-l border-r border-slate-300 text-center font-mono ${rowBg} group-hover:bg-slate-100 transition-colors`}>
                         {result.gradedCount === 0 ? (
                           <span className="text-slate-400 text-xs font-semibold">0.0</span>
                         ) : (
                           <div className="flex flex-col items-center justify-center">
                             <span
-                              className={`text-sm font-bold px-2 py-0.5 rounded-md ${
-                                result.finalScore >= 4.0
-                                  ? 'bg-[#e6f4f7] text-[#007b99] border border-[#007b99]/40'
-                                  : result.finalScore >= 3.0
+                              className={`text-sm font-bold px-2 py-0.5 rounded-md ${result.finalScore >= 4.0
+                                ? 'bg-[#e6f4f7] text-[#007b99] border border-[#007b99]/40'
+                                : result.finalScore >= 3.0
                                   ? 'bg-blue-100 text-blue-800 border border-blue-300'
                                   : 'bg-rose-100 text-rose-800 border border-rose-300'
-                              }`}
+                                }`}
                             >
                               {result.finalScore.toFixed(1)}
                             </span>
                             <span className="text-[10px] text-[#848585] mt-0.5">
-                              {result.isComplete ? 'Completada' : `${result.gradedCount}/${result.totalCriteria}`}
+                              {result.isComplete ? 'Completa' : `${result.gradedCount}/${result.totalCriteria}`}
                             </span>
                           </div>
                         )}
                       </td>
 
-                      {/* Actions: PDF, Email & Detailed Rubric (Sticky Right: 0 on desktop) */}
-                      <td className={`md:sticky md:right-0 z-10 w-28 min-w-[112px] max-w-[112px] p-2 text-center ${rowBg} group-hover:bg-slate-100 transition-colors`}>
+                      {/* Actions: View, Edit, PDF & Email */}
+                      <td className={`w-28 p-1.5 text-center ${rowBg} group-hover:bg-slate-100 transition-colors`}>
                         <div className="flex items-center justify-center gap-1">
                           <button
-                            onClick={() => onOpenStudentModal(student)}
-                            className="p-1.5 rounded-md text-[#007b99] hover:bg-[#e6f4f7] border border-[#007b99]/30 transition-colors cursor-pointer"
-                            title="Evaluar con rúbrica detallada y comentarios"
+                            onClick={() => onOpenStudentModal(student, true)}
+                            className="p-1.5 rounded-md text-slate-600 hover:bg-slate-200/70 border border-slate-200 transition-colors cursor-pointer"
+                            title="Ver detalle de rúbrica y notas"
+                            aria-label="Ver detalle de rúbrica"
                           >
-                            <FileText className="w-3.5 h-3.5" />
+                            <Eye className="w-3.5 h-3.5" />
                           </button>
+                          {!isReadOnly && (
+                            <button
+                              onClick={() => onOpenStudentModal(student, false)}
+                              className="p-1.5 rounded-md text-[#007b99] hover:bg-[#e6f4f7] border border-[#007b99]/30 transition-colors cursor-pointer"
+                              title="Editar calificaciones de rúbrica y comentarios"
+                              aria-label="Editar calificaciones"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                          )}
                           <button
                             onClick={() => handleDownloadPDF(student)}
                             disabled={downloadingId === student.id}
@@ -866,11 +850,10 @@ export const GradingSheetView: React.FC<GradingSheetViewProps> = ({
                                   onSendStudentEmail(student.id);
                                 }
                               }}
-                              className={`p-1.5 rounded-md transition-colors cursor-pointer ${
-                                isSent
-                                  ? 'text-[#007b99] hover:bg-[#e6f4f7] border border-[#007b99]/40'
-                                  : 'text-[#f39200] hover:bg-[#fef5e6] border border-[#f39200]/40'
-                              }`}
+                              className={`p-1.5 rounded-md transition-colors cursor-pointer ${isSent
+                                ? 'text-[#007b99] hover:bg-[#e6f4f7] border border-[#007b99]/40'
+                                : 'text-[#f39200] hover:bg-[#fef5e6] border border-[#f39200]/40'
+                                }`}
                               title={isSent ? 'Rúbrica ya enviada por correo (clic para reenviar)' : 'Enviar rúbrica a su correo oficial'}
                             >
                               {isSent ? (

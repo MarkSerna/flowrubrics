@@ -187,6 +187,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             disabled={!isAdmin}
           />
           <ToggleRow
+            id="cfg-transport-visits"
+            label="Transporte Visitas y Presupuesto"
+            description="Tarifario por agencia y proyección presupuestal semestral de visitas presenciales."
+            checked={uiSettings.showTransportVisits !== false}
+            onChange={(val) => updateField('showTransportVisits', val)}
+            disabled={!isAdmin}
+          />
+          <ToggleRow
             id="cfg-group-stats"
             label="Analítica y Resultado Grupal"
             description="Gráficas de distribución por ámbitos y promedios de cohorte."

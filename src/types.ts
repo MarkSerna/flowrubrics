@@ -411,6 +411,7 @@ export interface UiConfigSettings {
   showEmailReports: boolean;
   showGroupStats: boolean;
   showLearningOutcomes?: boolean;
+  showTransportVisits?: boolean;
   showSecuritySoc2: boolean;
   showStudentSimulationForTeachers: boolean;
   showRubricConsultForTeachers: boolean;
@@ -428,6 +429,7 @@ export const DEFAULT_UI_CONFIG: UiConfigSettings = {
   showEmailReports: true,
   showGroupStats: false,
   showLearningOutcomes: true,
+  showTransportVisits: true,
   showSecuritySoc2: false,
   showStudentSimulationForTeachers: false,
   showRubricConsultForTeachers: false,
@@ -436,4 +438,18 @@ export const DEFAULT_UI_CONFIG: UiConfigSettings = {
   showNavbarSemesterReportBtn: false,
   showSidebarBadges: true
 };
+
+export interface AgencyTransportTariff {
+  id: string;
+  agencyId: string;
+  agencyName: string;
+  originPoint: string; // ej. "Universidad Católica Luis Amigó"
+  destinationZone: string; // ej. "Zona Centro (Prueba)"
+  unitTripValue: number; // Valor por trayecto (COP)
+  tripsPerVisit: number; // Trayectos por visita (ej. 2 = ida y vuelta)
+  observation?: string; // ej. "Distancia", "Riesgo", "Tarifa de prueba"
+  updatedAt?: string;
+}
+
+export type TransportCalculationMode = 'POR_AGENCIA' | 'POR_ESTUDIANTE';
 
