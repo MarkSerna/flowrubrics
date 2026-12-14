@@ -726,9 +726,7 @@ export function buildFormato1CertificatePDF(
 
   const hoursText =
     record.vinculationType === 'CONVENIO'
-      ? `Número de horas semanales: ${record.weeklyHours} horas semanales por ${
-          record.semesterWeeks || 16
-        } semanas`
+      ? `Número de horas semestrales: ${record.semesterHours ?? record.weeklyHours} horas semestrales`
       : `Número de horas semanales: ${record.weeklyHours} horas semanales`;
   drawBulletLine(hoursText, 1);
   drawBulletLine(`Unidad específica en la que desarrolló la práctica: ${record.specificUnit}`, 1);

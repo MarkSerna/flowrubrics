@@ -30,7 +30,7 @@ export interface CertificateBulkRecord {
   agencyAddress: string;
   responsibilities: string[];
   weeklyHours: number;
-  semesterWeeks?: number;
+  semesterHours?: number;
   specificUnit: string;
   advisorRole?: AdvisorRoleType;
   advisorName: string;
@@ -118,13 +118,13 @@ export const CERTIFICATE_TEMPLATE_COLUMNS = [
   },
   {
     key: 'Horas_Semanales',
-    category: 'Común (Obligatorio)',
-    description: 'Número entero de horas semanales dedicadas (ej. 21 o 44).'
+    category: 'Solo CONTRATO_APRENDIZAJE',
+    description: 'Número entero de horas semanales dedicadas en Contrato de Aprendizaje (ej. 44).'
   },
   {
-    key: 'Semanas_Semestre',
+    key: 'Horas_Semestrales',
     category: 'Solo CONVENIO',
-    description: 'Número de semanas del semestre (ej. 16) para imprimir "21 horas semanales por 16 semanas". Si se omite, asume 16.'
+    description: 'Total de horas semestrales dedicadas en Convenio de Práctica (ej. 336).'
   },
   {
     key: 'Unidad_Especifica',
@@ -213,8 +213,8 @@ export function downloadCertificatesTemplate(): void {
       Domicilio_Agencia: 'Calle 10 # 20-30, Manizales',
       Responsabilidades:
         'Caracterización familiar; Diagnóstico psicosocial; Acompañamiento en jornadas comunitarias',
-      Horas_Semanales: 21,
-      Semanas_Semestre: 16,
+      Horas_Semanales: '',
+      Horas_Semestrales: 336,
       Unidad_Especifica: 'Atención Primaria Social',
       Asesor_o_Asesora: 'Asesor',
       Asesor_Asignado: 'Docente Asesor Ejemplo',
@@ -242,7 +242,7 @@ export function downloadCertificatesTemplate(): void {
       Responsabilidades:
         'Apoyo a reclutamiento y selección; Elaboración de informes; Fortalecimiento de dinámicas grupales',
       Horas_Semanales: 44,
-      Semanas_Semestre: '',
+      Horas_Semestrales: '',
       Unidad_Especifica: 'Selección',
       Asesor_o_Asesora: 'Asesora',
       Asesor_Asignado: 'Docente Asesor Ejemplo',
@@ -412,23 +412,30 @@ export async function parseAndValidateCertificatesFile(
     const agencyNit = String(row.NIT_Agencia || '').trim();
     const agencyAddress = String(row.Domicilio_Agencia || '').trim();
     const respRaw = String(row.Responsabilidades || '').trim();
-    const weeklyHours = Number(row.Horas_Semanales);
-    const rawSemesterWeeks =
-      row.Semanas_Semestre ?? row.Semanas ?? row.Duracion_Semanas;
-    let semesterWeeks: number | undefined = undefined;
+    const weeklyHoursRaw = Number(row.Horas_Semanales);
+    const semesterHoursRaw = Number(
+      row.Horas_Semestrales ?? row.Total_Horas_Semestre ?? row.Horas_Semestre
+    );
+    let weeklyHours = 0;
+    let semesterHours: number | undefined = undefined;
     if (vinculationType === 'CONVENIO') {
-      if (rawSemesterWeeks !== undefined && String(rawSemesterWeeks).trim() !== '') {
-        const parsedWeeks = Number(rawSemesterWeeks);
-        if (!Number.isFinite(parsedWeeks) || parsedWeeks <= 0) {
-          addErr(
-            'Semanas_Semestre',
-            'Debe ser un número mayor a 0 (ej. 16).'
-          );
-        } else {
-          semesterWeeks = Math.round(parsedWeeks);
-        }
+      if (Number.isFinite(semesterHoursRaw) && semesterHoursRaw > 0) {
+        semesterHours = Math.round(semesterHoursRaw);
+        weeklyHours = semesterHours;
       } else {
-        semesterWeeks = 16;
+        addErr(
+          'Horas_Semestrales',
+          'Obligatorio para CONVENIO: indique el total de horas semestrales (ej. 336).'
+        );
+      }
+    } else {
+      if (Number.isFinite(weeklyHoursRaw) && weeklyHoursRaw > 0) {
+        weeklyHours = Math.round(weeklyHoursRaw);
+      } else {
+        addErr(
+          'Horas_Semanales',
+          'Obligatorio para CONTRATO_APRENDIZAJE: debe ser mayor a 0 (ej. 44).'
+        );
       }
     }
     const specificUnit = String(row.Unidad_Especifica || '').trim();
@@ -443,9 +450,6 @@ export async function parseAndValidateCertificatesFile(
     if (!agencyNit) addErr('NIT_Agencia', 'Campo obligatorio.');
     if (!agencyAddress) addErr('Domicilio_Agencia', 'Campo obligatorio.');
     if (!respRaw) addErr('Responsabilidades', 'Debe incluir al menos una responsabilidad.');
-    if (!Number.isFinite(weeklyHours) || weeklyHours <= 0) {
-      addErr('Horas_Semanales', 'Debe ser un número mayor a 0.');
-    }
     if (!specificUnit) addErr('Unidad_Especifica', 'Campo obligatorio.');
     if (!advisorRole) addErr('Asesor_o_Asesora', 'Indique "Asesor" o "Asesora".');
     if (!advisorName) addErr('Asesor_Asignado', 'Campo obligatorio.');
@@ -560,7 +564,7 @@ export async function parseAndValidateCertificatesFile(
       agencyAddress,
       responsibilities,
       weeklyHours,
-      semesterWeeks,
+      semesterHours,
       specificUnit,
       advisorRole: advisorRole || 'ASESOR',
       advisorName,

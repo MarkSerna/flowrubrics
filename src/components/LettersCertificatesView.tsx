@@ -188,7 +188,8 @@ export const LettersCertificatesView: React.FC<LettersCertificatesViewProps> = (
   const [agencyNit, setAgencyNit] = useState('');
   const [agencyAddress, setAgencyAddress] = useState('');
   const [responsibilitiesText, setResponsibilitiesText] = useState('');
-  const [weeklyHours, setWeeklyHours] = useState<number>(21);
+  const [weeklyHours, setWeeklyHours] = useState<number>(44);
+  const [semesterHours, setSemesterHours] = useState<number>(336);
   const [specificUnit, setSpecificUnit] = useState('');
   const [practiceModality, setPracticeModality] = useState<PracticeModalityType>('Presencial');
   const [studentSituation, setStudentSituation] = useState<StudentSituationType>('Graduado');
@@ -256,7 +257,8 @@ export const LettersCertificatesView: React.FC<LettersCertificatesViewProps> = (
     setAgencyNit('');
     setAgencyAddress('');
     setResponsibilitiesText('');
-    setWeeklyHours(21);
+    setWeeklyHours(44);
+    setSemesterHours(336);
     setSpecificUnit('');
     setPracticeModality('Presencial');
     setStudentSituation('Graduado');
@@ -299,7 +301,8 @@ export const LettersCertificatesView: React.FC<LettersCertificatesViewProps> = (
       setAgencyNit(f.agencyNit);
       setAgencyAddress(f.agencyAddress);
       setResponsibilitiesText((f.responsibilities || []).join('; '));
-      setWeeklyHours(f.weeklyHours || 21);
+      setWeeklyHours(f.weeklyHours || 44);
+      setSemesterHours(f.semesterHours || 336);
       setSpecificUnit(f.specificUnit || '');
       setAdvisorRole(f.advisorRole || 'ASESOR');
       setSupervisorName(f.advisorName || '');
@@ -487,7 +490,8 @@ export const LettersCertificatesView: React.FC<LettersCertificatesViewProps> = (
         .split(/[;\n]+/)
         .map((r) => r.trim())
         .filter(Boolean),
-      weeklyHours: weeklyHours || 21,
+      weeklyHours: vinculationType === 'CONVENIO' ? semesterHours || 336 : weeklyHours || 44,
+      semesterHours: vinculationType === 'CONVENIO' ? semesterHours || 336 : undefined,
       specificUnit: specificUnit.trim(),
       advisorRole,
       advisorName: supervisorName.trim() || 'Asesor Institucional',
@@ -541,7 +545,10 @@ export const LettersCertificatesView: React.FC<LettersCertificatesViewProps> = (
       supervisorName: formato1Record.advisorName,
       city: formato1Record.city,
       programName: formato1Record.programName,
-      hoursIntensity: formato1Record.weeklyHours,
+      hoursIntensity:
+        vinculationType === 'CONVENIO'
+          ? formato1Record.semesterHours || 336
+          : formato1Record.weeklyHours,
       recipientName: '',
       recipientRole: '',
       formato1Record,
@@ -1179,7 +1186,9 @@ export const LettersCertificatesView: React.FC<LettersCertificatesViewProps> = (
                           {item.formato1Record?.specificUnit
                             ? ` · ${item.formato1Record.specificUnit}`
                             : ''}{' '}
-                          · {item.hoursIntensity}h/sem
+                          {item.formato1Record?.vinculationType === 'CONVENIO'
+                            ? ` · ${item.formato1Record.semesterHours ?? item.hoursIntensity}h/semestre`
+                            : ` · ${item.hoursIntensity}h/sem`}
                         </div>
                       </td>
                       <td className="py-3 px-4 text-slate-700 text-[11px]">
@@ -1898,19 +1907,39 @@ export const LettersCertificatesView: React.FC<LettersCertificatesViewProps> = (
                       />
                     </div>
 
-                    <div className="sm:col-span-4">
-                      <label className="text-xs font-semibold text-slate-700 block mb-1">
-                        Horas Semanales *
-                      </label>
-                      <input
-                        type="number"
-                        min={1}
-                        required
-                        value={weeklyHours}
-                        onChange={(e) => setWeeklyHours(Math.max(1, Number(e.target.value) || 21))}
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-mono focus:outline-none focus:border-[#007b99] focus:bg-white"
-                      />
-                    </div>
+                    {vinculationType === 'CONVENIO' ? (
+                      <div className="sm:col-span-4">
+                        <label className="text-xs font-semibold text-slate-700 block mb-1">
+                          Total Horas Semestre *
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          required
+                          value={semesterHours}
+                          onChange={(e) =>
+                            setSemesterHours(Math.max(1, Number(e.target.value) || 336))
+                          }
+                          className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-mono focus:outline-none focus:border-[#007b99] focus:bg-white"
+                        />
+                      </div>
+                    ) : (
+                      <div className="sm:col-span-4">
+                        <label className="text-xs font-semibold text-slate-700 block mb-1">
+                          Horas Semanales *
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          required
+                          value={weeklyHours}
+                          onChange={(e) =>
+                            setWeeklyHours(Math.max(1, Number(e.target.value) || 44))
+                          }
+                          className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl font-mono focus:outline-none focus:border-[#007b99] focus:bg-white"
+                        />
+                      </div>
+                    )}
 
                     {/* Fechas dinámicas según Convenio vs Contrato de Aprendizaje */}
                     {vinculationType === 'CONTRATO_APRENDIZAJE' ? (
