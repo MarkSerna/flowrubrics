@@ -16,6 +16,7 @@ const RubricEditorView = lazy(() => import('./components/RubricEditorView').then
 const GroupStatisticsView = lazy(() => import('./components/GroupStatisticsView').then((m) => ({ default: m.GroupStatisticsView })));
 const LearningOutcomesView = lazy(() => import('./components/LearningOutcomesView').then((m) => ({ default: m.LearningOutcomesView })));
 const TransportVisitsView = lazy(() => import('./components/TransportVisitsView').then((m) => ({ default: m.TransportVisitsView })));
+const LettersCertificatesView = lazy(() => import('./components/LettersCertificatesView').then((m) => ({ default: m.LettersCertificatesView })));
 const EmailReportsView = lazy(() => import('./components/EmailReportsView').then((m) => ({ default: m.EmailReportsView })));
 const TeachersAdminView = lazy(() => import('./components/TeachersAdminView').then((m) => ({ default: m.TeachersAdminView })));
 const SecuritySOC2View = lazy(() => import('./components/SecuritySOC2View').then((m) => ({ default: m.SecuritySOC2View })));
@@ -40,6 +41,7 @@ import {
   FlowRubricsAppState 
 } from './utils/storage';
 import { buildDefaultTransportTariffs } from './utils/transportVisits';
+import { getPathForTab, getTabFromPathname, getTitleForTab } from './utils/routes';
 import { 
   fetchDatabaseFromDrive, 
   syncDatabaseToDrive, 
@@ -123,7 +125,44 @@ export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
     return Boolean(getStoredUserSession());
   });
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>('grading');
+  const [activeTab, setActiveTabState] = useState<WorkspaceTab>(() => {
+    const fromUrl = getTabFromPathname(window.location.pathname);
+    if (fromUrl) return fromUrl;
+    const session = getStoredUserSession();
+    if (session?.role === 'ESTUDIANTE') return 'student_portal';
+    if (session?.role === 'COORDINADOR') return 'coordinator_hub';
+    return 'grading';
+  });
+
+  const setActiveTab = (nextTab: WorkspaceTab) => {
+    setActiveTabState(nextTab);
+    const nextPath = getPathForTab(nextTab);
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({ tab: nextTab }, '', nextPath);
+    }
+    document.title = getTitleForTab(nextTab);
+  };
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const expectedPath = getPathForTab(activeTab);
+    if (window.location.pathname === '/' || window.location.pathname === '') {
+      window.history.replaceState({ tab: activeTab }, '', expectedPath);
+    }
+    document.title = getTitleForTab(activeTab);
+  }, [isAuthenticated, activeTab]);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const fromUrl = getTabFromPathname(window.location.pathname);
+      if (fromUrl) {
+        setActiveTabState(fromUrl);
+        document.title = getTitleForTab(fromUrl);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(false);
   const [isDesktopSidebarExpanded, setIsDesktopSidebarExpanded] = useState<boolean>(true);
 
@@ -1308,7 +1347,13 @@ export default function App() {
   // Role-based Tab Protection Guard
   useEffect(() => {
     if (currentTeacher.role === 'ESTUDIANTE') {
-      if (activeTab !== 'student_portal' && activeTab !== 'project_matrix' && activeTab !== 'final_rubric' && activeTab !== 'rubric_editor') {
+      if (
+        activeTab !== 'student_portal' &&
+        activeTab !== 'project_matrix' &&
+        activeTab !== 'final_rubric' &&
+        activeTab !== 'rubric_editor' &&
+        activeTab !== 'letters_certificates'
+      ) {
         setActiveTab('student_portal');
       }
     } else if (currentTeacher.role !== 'COORDINADOR') {
@@ -1548,6 +1593,19 @@ export default function App() {
             onUpdateTariffs={setTransportTariffs}
             availableSemesters={semesters.map((s) => s.code)}
             activeSemester={activeSemester}
+            userRole={currentTeacher.role}
+            onAddAuditLog={addAuditLog}
+          />
+        )}
+
+        {activeTab === 'letters_certificates' && (
+          <LettersCertificatesView
+            students={visibleStudents}
+            agencies={agencies}
+            grades={grades}
+            availableSemesters={semesters.map((s) => s.code)}
+            activeSemester={activeSemester}
+            currentUserName={currentTeacher.name}
             userRole={currentTeacher.role}
             onAddAuditLog={addAuditLog}
           />

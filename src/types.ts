@@ -412,6 +412,7 @@ export interface UiConfigSettings {
   showGroupStats: boolean;
   showLearningOutcomes?: boolean;
   showTransportVisits?: boolean;
+  showLettersCertificates?: boolean;
   showSecuritySoc2: boolean;
   showStudentSimulationForTeachers: boolean;
   showRubricConsultForTeachers: boolean;
@@ -430,6 +431,7 @@ export const DEFAULT_UI_CONFIG: UiConfigSettings = {
   showGroupStats: false,
   showLearningOutcomes: true,
   showTransportVisits: true,
+  showLettersCertificates: true,
   showSecuritySoc2: false,
   showStudentSimulationForTeachers: false,
   showRubricConsultForTeachers: false,

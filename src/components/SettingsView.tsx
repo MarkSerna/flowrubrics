@@ -195,6 +195,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             disabled={!isAdmin}
           />
           <ToggleRow
+            id="cfg-letters-certificates"
+            label="Cartas y Certificados"
+            description="Emisión oficial en PDF de cartas de presentación y certificados de práctica."
+            checked={uiSettings.showLettersCertificates !== false}
+            onChange={(val) => updateField('showLettersCertificates', val)}
+            disabled={!isAdmin}
+          />
+          <ToggleRow
             id="cfg-group-stats"
             label="Analítica y Resultado Grupal"
             description="Gráficas de distribución por ámbitos y promedios de cohorte."

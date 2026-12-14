@@ -203,33 +203,62 @@ export const StudentEvaluationModal: React.FC<StudentEvaluationModalProps> = ({
               </div>
             </div>
 
-            {/* Listado limpio de criterios con únicamente el nivel asignado */}
+            {/* Tarjetas limpias de criterios (2 columnas) con únicamente el nivel asignado */}
             <div className="space-y-2.5">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Desglose de Calificación por Criterio
-              </h4>
-              <div className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Desglose de Calificación por Criterio
+                </h4>
+                <span className="text-[11px] text-slate-400">
+                  Pasa el cursor sobre cada criterio para ver su descripción
+                </span>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {criteria.map((crit, idx) => {
                   const assignedLevelId = studentGrade.evaluations[crit.id] || 'UNGRADED';
                   const isGraded = assignedLevelId !== 'UNGRADED';
                   const levelObj = isGraded ? getScaleLevelById(assignedLevelId) : null;
                   const descriptorText = isGraded
                     ? crit.descriptors[assignedLevelId] || 'Sin descriptor específico.'
-                    : 'Pendiente por calificar.';
+                    : 'Criterio pendiente por calificar.';
+                  const score = levelObj?.nominalScore ?? 0;
+                  const badgeStyle = !isGraded
+                    ? 'bg-slate-100 text-slate-500 border-slate-200'
+                    : score >= 4.6
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : score >= 4.0
+                    ? 'bg-[#e6f3f7] text-[#007b99] border-[#007b99]/30'
+                    : score >= 3.0
+                    ? 'bg-[#fef5e6] text-[#9a5b00] border-[#f39200]/30'
+                    : 'bg-rose-50 text-rose-700 border-rose-200';
+                  const barColor = !isGraded
+                    ? 'bg-slate-200'
+                    : score >= 4.6
+                    ? 'bg-emerald-500'
+                    : score >= 4.0
+                    ? 'bg-[#007b99]'
+                    : score >= 3.0
+                    ? 'bg-[#f39200]'
+                    : 'bg-rose-500';
+                  const tooltipPosition = idx < 2 ? 'top-full mt-2' : 'bottom-full mb-2';
 
                   return (
-                    <div key={crit.id} className="p-3.5 sm:p-4 hover:bg-slate-50/60 transition-colors">
-                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                    <div
+                      key={crit.id}
+                      tabIndex={0}
+                      className="group relative p-3 rounded-xl border border-slate-200 bg-white hover:border-[#007b99]/50 hover:shadow-xs focus:outline-none focus:ring-2 focus:ring-[#007b99]/30 transition-all"
+                    >
+                      <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-[#e6f4f7] text-[#007b99] font-mono">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#e6f3f7] text-[#007b99] font-mono">
                               C{idx + 1} · {crit.weightPercent}%
                             </span>
-                            <span className="text-sm font-bold text-slate-900">
+                            <span className="text-xs font-bold text-slate-900">
                               {crit.shortName}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-500 mt-0.5">
+                          <p className="text-[11px] text-slate-500 mt-1 line-clamp-1">
                             {crit.name}
                           </p>
                         </div>
@@ -237,22 +266,50 @@ export const StudentEvaluationModal: React.FC<StudentEvaluationModalProps> = ({
                         <div className="shrink-0">
                           {isGraded && levelObj ? (
                             <span
-                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold bg-slate-50 border-slate-200 ${levelObj.color}`}
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-xs font-bold ${badgeStyle}`}
                             >
                               <span className="tabular-nums">{levelObj.nominalScore.toFixed(1)}</span>
-                              <span>· {levelObj.shortLabel}</span>
+                              <span className="text-[11px]">· {levelObj.shortLabel}</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium text-slate-400">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-medium text-slate-400">
                               Sin calificar
                             </span>
                           )}
                         </div>
                       </div>
 
-                      <p className={`mt-2 text-xs leading-relaxed ${isGraded ? 'text-slate-700' : 'text-slate-400 italic'}`}>
-                        {descriptorText}
-                      </p>
+                      <div className="mt-2 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${barColor}`}
+                          style={{ width: isGraded ? `${(score / 5) * 100}%` : '0%' }}
+                        />
+                      </div>
+
+                      {/* Tooltip flotante con el descriptor del nivel obtenido */}
+                      <div
+                        role="tooltip"
+                        className={`pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute left-0 right-0 z-30 ${tooltipPosition}`}
+                      >
+                        <div className="rounded-xl bg-slate-900 text-white shadow-xl border border-slate-700 p-3 space-y-1.5">
+                          <div className="flex items-center justify-between gap-2 text-[11px] border-b border-slate-700/80 pb-1.5">
+                            <span className="font-bold text-[#7dd3fc] truncate">
+                              {crit.shortName}
+                            </span>
+                            <span className="font-semibold text-slate-200 shrink-0 tabular-nums">
+                              {isGraded && levelObj
+                                ? `${levelObj.shortLabel} (${levelObj.nominalScore.toFixed(1)})`
+                                : 'Sin calificar'}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-300 font-medium">
+                            {crit.name}
+                          </p>
+                          <p className="text-xs text-slate-100 leading-relaxed">
+                            {descriptorText}
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   );
                 })}

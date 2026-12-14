@@ -20,6 +20,7 @@ export type WorkspaceTab =
   | 'group_stats' 
   | 'learning_outcomes'
   | 'transport_visits'
+  | 'letters_certificates'
   | 'email_reports' 
   | 'teachers_admin' 
   | 'security_soc2'

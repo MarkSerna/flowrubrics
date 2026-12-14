@@ -34,7 +34,7 @@ interface CoordinatorDashboardViewProps {
   grades: Record<string, StudentGrade>;
   teachers: TeacherUser[];
   coordinatorName: string;
-  onOpenStudentModal: (student: Student) => void;
+  onOpenStudentModal: (student: Student, readOnly?: boolean) => void;
   onOpenSemesterReport: () => void;
   onAddAuditLog: (action: string, category: any, details: string, severity?: any) => void;
   onNavigateTab?: (tab: any) => void;
@@ -469,7 +469,7 @@ export const CoordinatorDashboardView: React.FC<CoordinatorDashboardViewProps> =
                       <td className="p-3 text-center">
                         <div className="flex items-center justify-center gap-1">
                           <button
-                            onClick={() => onOpenStudentModal(s)}
+                            onClick={() => onOpenStudentModal(s, true)}
                             className="p-1.5 rounded-md text-[#007b99] hover:bg-[#e6f4f7] border border-[#007b99]/30 transition-colors cursor-pointer"
                             title="Ver desglose cualitativo de la rúbrica"
                           >

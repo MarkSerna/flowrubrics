@@ -15,7 +15,8 @@ import {
   ChevronRight,
   X,
   Target,
-  Bus
+  Bus,
+  FileBadge
 } from 'lucide-react';
 import { FlowRubricsIcon } from './AmigoBrand';
 import { WorkspaceTab } from './WorkspaceTabs';
@@ -89,6 +90,14 @@ function buildSidebarNavItems(
         id: 'rubric_editor',
         label: 'Consulta de Rúbricas',
         icon: Sliders,
+        category: 'Documentos'
+      });
+    }
+    if (uiSettings.showLettersCertificates !== false) {
+      items.push({
+        id: 'letters_certificates',
+        label: 'Cartas y Certificados',
+        icon: FileBadge,
         category: 'Documentos'
       });
     }
@@ -176,6 +185,14 @@ function buildSidebarNavItems(
         category: 'Gestión'
       });
     }
+    if (uiSettings.showLettersCertificates !== false) {
+      items.push({
+        id: 'letters_certificates',
+        label: 'Cartas y Certificados',
+        icon: FileBadge,
+        category: 'Gestión'
+      });
+    }
     if (uiSettings.showGroupStats) {
       items.push({
         id: 'group_stats',
@@ -249,6 +266,14 @@ function buildSidebarNavItems(
       id: 'transport_visits',
       label: 'Transporte Visitas',
       icon: Bus,
+      category: 'Herramientas'
+    });
+  }
+  if (uiSettings.showLettersCertificates !== false) {
+    items.push({
+      id: 'letters_certificates',
+      label: 'Cartas y Certificados',
+      icon: FileBadge,
       category: 'Herramientas'
     });
   }
